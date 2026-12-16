@@ -56,5 +56,15 @@ export function validateUrnType(parsed: LegacyParsedUrn, expected: LegacyUrnType
   if (parsed.type === 'unknown') return null;
   if (parsed.type === expected) return null;
   if (parsed.type === 'loc' && expected === 'node') return null;
-  return `Expected ${expected} URN (hrn:${expected}:...), got hrn:${parsed.type}:...`;
+  return `Expected ${expected} URN (${refusalSpelling(expected)}...), got ${refusalSpelling(parsed.type)}...`;
+}
+
+/**
+ * The prefix a refusal names a type by (#66): what a caller should write. The
+ * parsed type stays `memory`, but the emitted scheme word is `mem`, and a loc is
+ * written `loc:`, since no `hrn:loc:` URN exists.
+ */
+function refusalSpelling(type: LegacyUrnType): string {
+  if (type === 'loc') return 'loc:';
+  return `${CANONICAL_SCHEME}:${type === 'memory' ? 'mem' : type}:`;
 }
