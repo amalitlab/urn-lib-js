@@ -1,5 +1,5 @@
 // Canonical URN composition (specs 027 / 037). Ported verbatim from
-// amalit-server src/lib/urn.ts. Emits canonical `hrn:` form.
+// amalit-server src/lib/urn.ts. Emits canonical `ama:` form.
 
 import { UrnParseError } from './errors.js';
 import { CANONICAL_SCHEME, hasSchemePrefix, normalizeScheme } from './scheme.js';
@@ -9,7 +9,7 @@ import { toParserCanonical } from './parser.js';
 /**
  * Compose and canonicalize a full URN from an entity type and a bare-stored
  * value (legacy single-colon or canonical `::` hierarchy). Always returns the
- * canonical `hrn:<type>:` form. Throws `empty-bare-value` /
+ * canonical `ama:<type>:` form. Throws `empty-bare-value` /
  * `already-prefixed-bare-value` / any `parseUrn` violation.
  */
 export function formatCanonicalUrn(type: CanonicalUrnType, bareValue: string): string {
@@ -37,17 +37,17 @@ function composeMemoryScopedUrn(type: 'node' | 'edge', memUrn: string, loc: stri
   return `${CANONICAL_SCHEME}:${type}:${bareMemCanonical}::${loc}`;
 }
 
-/** Build a canonical `hrn:node:<mem>::<loc>` URN from a memory URN + node loc. */
+/** Build a canonical `ama:node:<mem>::<loc>` URN from a memory URN + node loc. */
 export function composeNodeUrn(memUrn: string, loc: string): string {
   return composeMemoryScopedUrn('node', memUrn, loc);
 }
 
-/** Build a canonical `hrn:edge:<mem>::<loc>` URN from a memory URN + edge loc. */
+/** Build a canonical `ama:edge:<mem>::<loc>` URN from a memory URN + edge loc. */
 export function composeEdgeUrn(memUrn: string, loc: string): string {
   return composeMemoryScopedUrn('edge', memUrn, loc);
 }
 
-/** Strip `hrn:<expected>:` / `urn:<expected>:` prefix if present; reject wrong-type prefixes. */
+/** Strip `ama:<expected>:` / `urn:<expected>:` prefix if present; reject wrong-type prefixes. */
 function stripPrefixOrThrow(urnStr: string, expectedType: 'app' | 'agent'): string {
   if (!urnStr) {
     throw new Error(`composeInstalledAgentUrn: ${expectedType} URN is empty`);
@@ -56,7 +56,7 @@ function stripPrefixOrThrow(urnStr: string, expectedType: 'app' | 'agent'): stri
   const pfx = `${CANONICAL_SCHEME}:${expectedType}:`;
   if (normalized.startsWith(pfx)) return normalized.slice(pfx.length);
   if (hasSchemePrefix(urnStr)) {
-    throw new Error(`composeInstalledAgentUrn: expected hrn:${expectedType}: prefix; got "${urnStr}"`);
+    throw new Error(`composeInstalledAgentUrn: expected ama:${expectedType}: prefix; got "${urnStr}"`);
   }
   return urnStr;
 }
@@ -68,7 +68,7 @@ function splitMixedGrammar(path: string): string[] {
 
 /**
  * Compose the R2 canonical install URN for an Agent installed in an App
- * (spec 021 D10 / FR-009): `hrn:agent:<installing-org>::<app-slug>::<author-org>:<agent-slug>`.
+ * (spec 021 D10 / FR-009): `ama:agent:<installing-org>::<app-slug>::<author-org>:<agent-slug>`.
  * Inputs MUST be 2-segment (org + slug) URNs. Install-by-self collapses via cat 1.
  */
 export function composeInstalledAgentUrn(appUrn: string, agentUrn: string): string {

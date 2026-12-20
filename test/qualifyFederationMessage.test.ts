@@ -17,7 +17,7 @@ const refusal = (input: string): UrnNotQualifiedError => {
 
 describe('federation refusal message (issue #53)', () => {
   it('frames the parse error as a qualification failure', () => {
-    const input = 'hrn:node:acme.com:mem:loc@other.example';
+    const input = 'ama:node:acme.com:mem:loc@other.example';
     const err = refusal(input);
     expect(err.message).toBe(`URN "${input}" is not fully qualified: ${err.parseCause!.message}`);
   });
@@ -25,6 +25,6 @@ describe('federation refusal message (issue #53)', () => {
   // amalit-server's refEcho matches this prefix (period, space) to keep the hint. It routes a federated refusal by
   // parseCause.reason before looking at the message, so the colon above does not reach that match.
   it('keeps the ". " prefix on every other refusal', () => {
-    expect(refusal('hrn:node:acme.com').message).toMatch(/^URN "hrn:node:acme\.com" is not fully qualified\. Expected a node URN/);
+    expect(refusal('ama:node:acme.com').message).toMatch(/^URN "ama:node:acme\.com" is not fully qualified\. Expected a node URN/);
   });
 });

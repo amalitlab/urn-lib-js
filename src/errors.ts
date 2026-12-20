@@ -4,7 +4,7 @@
 
 /** Machine-stable failure reasons. These ARE part of the fixture contract. */
 export type UrnParseErrorReason =
-  | 'unknown-type' // type after `hrn:`/`urn:` is not in the type registry
+  | 'unknown-type' // type after `ama:`/`urn:` is not in the type registry
   | 'malformed-grammar' // structural parse failure not covered by a more specific reason
   | 'empty-segment' // a `::` produced an empty path-segment
   | 'trailing-double-colon' // URN ends with `::`
@@ -30,9 +30,9 @@ function messageFor(input: string, reason: UrnParseErrorReason, offending?: stri
   const cite = offending && offending !== input ? ` (offending: "${offending}")` : '';
   switch (reason) {
     case 'unknown-type':
-      return `URN "${input}" uses an unknown type. The type segment after the scheme prefix ("hrn:" or legacy "urn:") must be one of the registered types.`;
+      return `URN "${input}" uses an unknown type. The type segment after the scheme prefix ("ama:" or legacy "urn:") must be one of the registered types.`;
     case 'malformed-grammar':
-      return `URN "${input}" does not match the expected "hrn:<type>:<path>" grammar${cite} (legacy "urn:" scheme also accepted).`;
+      return `URN "${input}" does not match the expected "ama:<type>:<path>" grammar${cite} (legacy "urn:" scheme also accepted).`;
     case 'empty-segment':
       return `URN "${input}" contains an empty path-segment (caused by "::::" or similar). Each "::"-separated piece must be non-empty.`;
     case 'trailing-double-colon':
@@ -54,9 +54,9 @@ function messageFor(input: string, reason: UrnParseErrorReason, offending?: stri
     case 'empty-bare-value':
       return `formatCanonicalUrn called with empty bareValue. A bare URN value MUST contain at least one slug atom.`;
     case 'already-prefixed-bare-value':
-      return `formatCanonicalUrn bareValue${cite} starts with a scheme prefix ("hrn:" or "urn:"). Pass the bare value (no "hrn:<type>:" prefix); the wrapper composes the prefix itself.`;
+      return `formatCanonicalUrn bareValue${cite} starts with a scheme prefix ("ama:" or "urn:"). Pass the bare value (no "ama:<type>:" prefix); the wrapper composes the prefix itself.`;
     case 'org-urn-not-bare':
-      return `Organization URN "${input}" must be a bare slug — no scheme prefix ("hrn:"/"urn:") and no ":" separator. The Organization.urn field returns the canonical "hrn:org:<slug>" form on read; submit only the bare "<slug>" (e.g. "acme.com").`;
+      return `Organization URN "${input}" must be a bare slug — no scheme prefix ("ama:"/"urn:") and no ":" separator. The Organization.urn field returns the canonical "ama:org:<slug>" form on read; submit only the bare "<slug>" (e.g. "acme.com").`;
     case 'root-id-shaped':
       return `Root "${input}" cannot look like an entity ID (32 hex characters, or "c" plus 24 lowercase letters and digits). Pick a different name.`;
     case 'handle-has-dot':

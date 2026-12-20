@@ -15,7 +15,7 @@ export const NODE_TYPES = [
   'abstract', 'partial', 'parent', 'plan', 'prompt', 'record', 'task', 'review',
 ] as const;
 
-/** Node roles (also valid as `hrn:<role>:...`). */
+/** Node roles (also valid as `ama:<role>:...`). */
 export const NODE_ROLES = [
   'chat', 'chat-message', 'config', 'conversation', 'event', 'goal', 'stage',
 ] as const;

@@ -8,6 +8,12 @@ the corpus is the contract, so the two languages cannot drift. This exists to
 replace the copy-pasted URN parsers that had already drifted across
 amalit-server / portal / docs / cli (amalit-server#239, #693).
 
+## URN scheme
+
+New URNs are always emitted with the `ama:` scheme. For input, `ama:`, the
+pre-rename `hrn:` (Hadron Resource Name) and the legacy `urn:` are all accepted
+forever and normalize to `ama:`. `ama`, `hrn` and `urn` are reserved root words.
+
 ## Status
 
 **Increment 1 — v1-parity core.** This release ports the pure, self-contained
@@ -24,16 +30,16 @@ slice of `amalit-server/src/lib/urn.ts` verbatim, behind the shared corpus:
 - **errors** — `UrnParseError` + the machine-stable `UrnParseErrorReason` union
 
 **Grammar-v2 flat forms** (amalit-server#694) are ported: `parseUrnV2` /
-`composeUrnV2` / `isFlatV2` over `hrn:<type>:<root>[:<segment>...]` (single
+`composeUrnV2` / `isFlatV2` over `ama:<type>:<root>[:<segment>...]` (single
 colon, no sigil), additive to the v1 surface.
 
 **Per-entity v2 shapes** (amalit-server#696, decision D-2026-07-15-006) are
 ported too:
 
-- **secret** — two shapes, and the arity decides which: `hrn:secret:<root>:<name>`
+- **secret** — two shapes, and the arity decides which: `ama:secret:<root>:<name>`
   (org/user root + exactly one name atom) and the App secret
-  `hrn:secret:<root>:app:<app-slug>:<name>` (the literal lowercase `app` marker,
-  then the App's slug and the secret's name; urn-lib-js#40). `hrn:secret:<root>:app`
+  `ama:secret:<root>:app:<app-slug>:<name>` (the literal lowercase `app` marker,
+  then the App's slug and the secret's name; urn-lib-js#40). `ama:secret:<root>:app`
   is still the flat secret named `app`. Two parts, four or more parts, and any other
   marker (`APP`, `memory`, `org`, `agent`, `user`) are refused, and the App shape
   never sits under a reserved root (`server`, `platform`, matched in any case). The #679 `::` spelling
@@ -42,21 +48,21 @@ ported too:
   (`{ownerKind: 'root', root, name}` or `{ownerKind: 'app', root, appSlug, name}`),
   so consumers never re-derive the arity rule. A well-formed URN of another type
   is refused as `wrong-type`.
-- **apprun** — `hrn:apprun:<root>:<app>:<run-id>` (fixed arity).
-- **noderev** — `hrn:noderev:<root>:<mem>:<loc...>:<rev>`, **end-anchored** (last
+- **apprun** — `ama:apprun:<root>:<app>:<run-id>` (fixed arity).
+- **noderev** — `ama:noderev:<root>:<mem>:<loc...>:<rev>`, **end-anchored** (last
   atom is the revision id); decompose with `parseNodeRevUrnV2`.
-- **node / edge** — `hrn:<type>:<root>:<mem>:<loc...>` (a memory + at least one
+- **node / edge** — `ama:<type>:<root>:<mem>:<loc...>` (a memory + at least one
   loc atom); the loc is an **opaque terminal** (an edge loc is never re-split
   into `source:target`).
 - **`#data` fragment** — `<node-or-apprun-urn>#data` (node-data is a fragment of
   its parent, not a standalone type). `composeDataFragmentV2` always emits a
-  canonical `hrn:` URN, even from a legacy `urn:`-scheme parent.
+  canonical `ama:` URN, even from a legacy `urn:`-scheme parent.
 
 `#696` demoted the v1 node-**part** type words (`data`, `condition`) to
 fragments. That changed the spelling, not the meaning — so `parseUrn` maps a
 fragmented flat-v2 URN onto the fragment's v1 type word:
-`hrn:node:<root>:<mem>:<loc>#data` parses as `type: 'data'` over the parent's
-path, which is exactly the v1 `hrn:data:<root>::<mem>::<loc>` reading of the
+`ama:node:<root>:<mem>:<loc>#data` parses as `type: 'data'` over the parent's
+path, which is exactly the v1 `ama:data:<root>::<mem>::<loc>` reading of the
 same resource. `parserCanonical` keeps the v2 form (fragment included), so it
 round-trips. A fragment on a v2-**only** parent (`apprun`, `worker`) has no v1
 type equivalent and keeps its `unknown-type` error; reach for `parseUrnV2` when
@@ -79,8 +85,8 @@ grammar** (#12). v1 input is split on `::`, so a segment may carry an internal
 The two spellings of one resource therefore differ:
 
 ```ts
-parseUrn('hrn:node:acme.com::specs::cor:urn').pathSegments  // ['acme.com', 'specs', 'cor:urn']
-parseUrn('hrn:node:acme.com:specs:cor:urn').pathSegments    // ['acme.com', 'specs', 'cor', 'urn']
+parseUrn('ama:node:acme.com::specs::cor:urn').pathSegments  // ['acme.com', 'specs', 'cor:urn']
+parseUrn('ama:node:acme.com:specs:cor:urn').pathSegments    // ['acme.com', 'specs', 'cor', 'urn']
 ```
 
 This affects every type whose v1 form permits an internal `:` inside a segment —
@@ -91,9 +97,9 @@ This affects every type whose v1 form permits an internal `:` inside a segment �
 fragment separately, so a caller never has to know which grammar it was handed:
 
 ```ts
-splitNodeUrn('hrn:node:acme.com::specs::cor:urn');       // { memoryUrn: 'acme.com:specs', loc: 'cor:urn' }
-splitNodeUrn('hrn:node:acme.com:specs:cor:urn');         // { memoryUrn: 'acme.com:specs', loc: 'cor:urn' }
-splitNodeUrn('hrn:node:acme.com:specs:cor:urn#data');    // { …, loc: 'cor:urn', fragment: 'data' }
+splitNodeUrn('ama:node:acme.com::specs::cor:urn');       // { memoryUrn: 'acme.com:specs', loc: 'cor:urn' }
+splitNodeUrn('ama:node:acme.com:specs:cor:urn');         // { memoryUrn: 'acme.com:specs', loc: 'cor:urn' }
+splitNodeUrn('ama:node:acme.com:specs:cor:urn#data');    // { …, loc: 'cor:urn', fragment: 'data' }
 ```
 
 An edge loc is an **opaque terminal** — `splitEdgeUrn` never re-splits it into
@@ -105,8 +111,8 @@ the `fragment-unsupported` reason rather than leaking the v1 parser's complaint
 about the `#` character:
 
 ```ts
-parseUrn('hrn:node:acme.com:mem:loc#bogus');  // UrnParseError, reason 'fragment-unsupported'
-parseUrn('hrn:worker:acme.com:eng:iris#data'); // 'unknown-type' — worker has no v1 form either way
+parseUrn('ama:node:acme.com:mem:loc#bogus');  // UrnParseError, reason 'fragment-unsupported'
+parseUrn('ama:worker:acme.com:eng:iris#data'); // 'unknown-type' — worker has no v1 form either way
 ```
 
 The test is whether removing the fragment would make the input parse. If it
@@ -117,7 +123,7 @@ Both return `NodeLikeUrnParts` (node and edge share one shape). Under v1 the
 memory may be **multi-segment**, and the terminal `::` segment is the loc:
 
 ```ts
-splitNodeUrn('hrn:node:mm.org::coding-app::coding-agent::app-mem::a:b');
+splitNodeUrn('ama:node:mm.org::coding-app::coding-agent::app-mem::a:b');
 // { memoryUrn: 'mm.org:coding-app:coding-agent:app-mem', loc: 'a:b' }
 ```
 
@@ -126,7 +132,7 @@ fragment on an edge (only `node`/`apprun` may parent one), so they are never
 more permissive than `parseUrn` for the same input.
 
 **Known gap:** there is no `splitMemoryUrn` yet. v2 leaves `mem` arity
-unconstrained, so `hrn:mem:<root>:<a>:<b>:<c>` cannot be split into containers
+unconstrained, so `ama:mem:<root>:<a>:<b>:<c>` cannot be split into containers
 vs leaf until the v2 spec pins it (amalit-server#698).
 
 ## Usage
@@ -164,14 +170,14 @@ npm run build
 
 ## Tickers and agent tasks (grammar v2)
 
-`hrn:ticker:<root>:<app-slug>:<ticker-slug>` and
-`hrn:agenttask:<root>:<app-slug>:<handle>` each have exactly two segments after
+`ama:ticker:<root>:<app-slug>:<ticker-slug>` and
+`ama:agenttask:<root>:<app-slug>:<handle>` each have exactly two segments after
 the root. Use `composeTickerUrnV2` with the ticker's permanent derived slug and
 `composeAgentTaskUrnV2` with the task's handle, emitted lower case (ruling
 0278): the URN is computed at read time from org, App and handle, entirely in
 lower case, so `AT3.405` composes as `...:at3.405`. Both parse through
 `parseUrnV2`, render their own display badge, and normalize a legacy `urn:`
-prefix to `hrn:`. They have no v1 equivalent; `parseUrn` rejects them with
+prefix to `ama:`. They have no v1 equivalent; `parseUrn` rejects them with
 `unknown-type`.
 
 Task handles follow the shared URN atom rule (letters/digits, dots, underscores
@@ -187,36 +193,36 @@ identically in urn-lib-go; the shared corpus (v25) pins both inputs as
 
 ## App events (grammar v2)
 
-`hrn:appevent:<root>:<app-slug>:<event-id>` addresses one event in an App's event
+`ama:appevent:<root>:<app-slug>:<event-id>` addresses one event in an App's event
 stream (cor:urn:010:01). It has exactly two segments after the root, like
-`hrn:agenttask`. Use `composeAppEventUrnV2` with the event's id. It parses
+`ama:agenttask`. Use `composeAppEventUrnV2` with the event's id. It parses
 through `parseUrnV2`, renders its own display badge, normalizes a legacy `urn:`
-prefix to `hrn:`, and refuses a `#data` fragment. It is v2-only: `parseUrn`
+prefix to `ama:`, and refuses a `#data` fragment. It is v2-only: `parseUrn`
 rejects it with `unknown-type`. The event id is one URN atom (letters/digits,
 dots, underscores and hyphens, at most 64 characters).
 
 ## Grants (grammar v2)
 
-`hrn:grant:<root>:<app-slug>:<grant-id>` addresses one grant in an App
+`ama:grant:<root>:<app-slug>:<grant-id>` addresses one grant in an App
 (cor:urn:010:01, Grant row; ruling 0255 item 9). It has exactly two segments
-after the root, like `hrn:appevent`, with the App slug as the container and the
+after the root, like `ama:appevent`, with the App slug as the container and the
 grant's id as the leaf. Use `composeGrantUrnV2` with the grant's id. It parses
 through `parseUrnV2`, renders its own display badge, normalizes a legacy `urn:`
-prefix to `hrn:`, and refuses a `#data` fragment. The grant id is one ordinary
+prefix to `ama:`, and refuses a `#data` fragment. The grant id is one ordinary
 URN atom (letters/digits, dots, underscores and hyphens, at most 64
 characters); there is no UUID-only rule. No other arity is defined, so an
-org-wide grant has no URN here. Today `parseUrn` (v1) rejects `hrn:grant` with
+org-wide grant has no URN here. Today `parseUrn` (v1) rejects `ama:grant` with
 `unknown-type`; that is current behaviour, not a ruled rejection (grant being
 greenfield v2-only is still Proposed in cor:urn:010:01).
 
 ## App keys (grammar v2)
 
-`hrn:appkey:<root>:<app-slug>:<key-id>` addresses one credential of an App
+`ama:appkey:<root>:<app-slug>:<key-id>` addresses one credential of an App
 (cor:urn:010:01, App key row; Decided, Holger 2026-11-26, answer A on
 amalit-server#4528). It has exactly two segments after the root, like
-`hrn:grant`, with the App slug as the container and the key's id as the leaf.
+`ama:grant`, with the App slug as the container and the key's id as the leaf.
 Use `composeAppKeyUrnV2` with the key's id. It parses through `parseUrnV2`,
-renders its own display badge, normalizes a legacy `urn:` prefix to `hrn:`,
+renders its own display badge, normalizes a legacy `urn:` prefix to `ama:`,
 and refuses a `#data` fragment. The key id is one ordinary URN atom under the
 shared atom rule (see `validateAtomShape`); the server's Prisma default is a
 cuid and its client extension mints its own ids, so more than one shape exists
@@ -233,7 +239,7 @@ the typed composer and the display badge.
 
 `validateOrgSlug` admits dotted and undotted organization names. Both it and
 `validateUserHandle` reject 32-hex/cuid-shaped roots (`root-id-shaped`) and the
-reserved root words `hrn`/`urn` (`reserved-word-slug`). New handles remain
+reserved root words `ama`/`urn` (`reserved-word-slug`). New handles remain
 dot-free. Bare-name, lowercase, charset and length checks remain in place.
 
 This is create/rename policy. Generic slug validation, URN parsing and
@@ -244,15 +250,15 @@ still round-trip. The obsolete `org-root-not-dotted` reason is retired.
 
 ## Event codes (grammar v2)
 
-`hrn:eventcode:<root>:<agent-slug>:<code>` has exactly two segments after the root:
+`ama:eventcode:<root>:<agent-slug>:<code>` has exactly two segments after the root:
 the Team Agent's slug and the event code (cor:urn:010:01). Use
 `composeEventCodeUrnV2`. It parses through `parseUrnV2`, renders its own display
-badge, and normalizes a legacy `urn:` prefix to `hrn:`. It has no v1
+badge, and normalizes a legacy `urn:` prefix to `ama:`. It has no v1
 equivalent; `parseUrn` rejects it with `unknown-type`. Both segments follow the
 shared URN atom rule (letters/digits, dots, underscores and hyphens, at most 64
 characters).
 
-The type was called `action` before v26. `hrn:action:…` is never accepted or
+The type was called `action` before v26. `ama:action:…` is never accepted or
 normalized as a legacy spelling of `eventcode`: `action` is no longer a
 registered type (the word stays reserved for grants), so the string is refused
 like any unregistered type word (`unknown-type`; the unknown chip in
@@ -260,14 +266,14 @@ like any unregistered type word (`unknown-type`; the unknown chip in
 
 ## AI service configs (grammar v2)
 
-`hrn:aiconf:<owner-root>:<owner-kind>[:<owner-slug>]:<name>`: the owner kind
+`ama:aiconf:<owner-root>:<owner-kind>[:<owner-slug>]:<name>`: the owner kind
 (an exact, lowercase first segment) decides the shape (cor:urn:010:01). `org`
-takes `org:<name>` (`hrn:aiconf:acme.com:org:default`); `app` and `agent` take
-`<kind>:<owner-slug>:<name>` (`hrn:aiconf:acme.com:app:mealplan:default`). Any
+takes `org:<name>` (`ama:aiconf:acme.com:org:default`); `app` and `agent` take
+`<kind>:<owner-slug>:<name>` (`ama:aiconf:acme.com:app:mealplan:default`). Any
 other kind is refused as `invalid-segment-shape`, `server` included: a
 AmalitServer owner has no URN form, so the lib builds nothing for it. Under the
 reserved roots `server` and `platform` the config takes exactly one part, the
-name (`hrn:aiconf:server:default`); no owner kind follows. A name is one atom
+name (`ama:aiconf:server:default`); no owner kind follows. A name is one atom
 under the ordinary rule, so one ending in `-` or `_` is refused. Build with
 `composeUrnV2('aiconf', root, ...parts)`. The lib checks shape only: whether the
 kind matches the config's real owner is resolution (amalit-server#3857).
@@ -281,10 +287,10 @@ complete URN followed by `@<instance>` is refused with the typed reason
 and the suffix is never stripped back to a local URN:
 
 ```ts
-parseUrn('hrn:node:acme.com:mem:loc@other.example');   // reason 'federation-not-supported'
-parseUrnV2('hrn:user:holger@other.example');           // reason 'federation-not-supported'
-parseUrn('hrn:mem:a@b:slug');                          // 'unknown-type', as before
-parseUrnV2('hrn:secret:acme.com:app:ops:ke@y');        // 'invalid-charset', as before
+parseUrn('ama:node:acme.com:mem:loc@other.example');   // reason 'federation-not-supported'
+parseUrnV2('ama:user:holger@other.example');           // reason 'federation-not-supported'
+parseUrn('ama:mem:a@b:slug');                          // 'unknown-type', as before
+parseUrnV2('ama:secret:acme.com:app:ops:ke@y');        // 'invalid-charset', as before
 ```
 
 The URN is the text before the **last** `@` (a v1 URN may carry an `@<handle>`
@@ -297,7 +303,7 @@ The boundary gate refuses the same inputs. `assertFullyQualifiedUrn`, and
 `splitNodeUrn` / `splitEdgeUrn` (which call it), throw `UrnNotQualifiedError`
 whose `parseCause` is the `federation-not-supported` refusal, so a gate never
 passes a federated URN as local and a decomposer never reports
-`loc@other.example` as a loc. A bare input (no `hrn:` prefix) is judged as the
+`loc@other.example` as a loc. A bare input (no `ama:` prefix) is judged as the
 expected type. The gate also refuses, with the same cause, when it would itself
 accept the text before the last `@` for the expected type and the suffix is a
 dotted hostname, even where `parseUrn` refuses that text (for example
@@ -306,7 +312,7 @@ with stacked suffixes is refused with no `parseCause`. A suffix that is not a ho
 it had before:
 
 ```ts
-assertFullyQualifiedUrn('hrn:node:acme.com:mem:loc@other.example', 'node');
+assertFullyQualifiedUrn('ama:node:acme.com:mem:loc@other.example', 'node');
 // UrnNotQualifiedError, parseCause.reason 'federation-not-supported'
 ```
 

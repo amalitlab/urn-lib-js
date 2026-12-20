@@ -56,7 +56,7 @@ function validatePrincipalRoot(root: string): void {
   // and BEFORE the lowercase rule, so `SERVER` reports reserved-word-slug rather
   // than a slug-not-lowercase error that suggests the reserved word.
   const folded = root.toLowerCase();
-  if (folded === 'hrn' || folded === 'urn' || folded === 'server' || folded === 'platform') {
+  if (folded === 'ama' || folded === 'hrn' || folded === 'urn' || folded === 'server' || folded === 'platform') {
     throw new UrnParseError(root, 'reserved-word-slug', root);
   }
   validateUserSlug(root);

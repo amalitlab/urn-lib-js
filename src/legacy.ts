@@ -18,15 +18,15 @@ export interface LegacyParsedUrn {
 }
 
 // `mem` is the grammar-v2 type word for a memory (v1 `memory` → v2 `mem`, the
-// #697 emission flip). Accepted on input so a v2-emitted `hrn:mem:...` reference
+// #697 emission flip). Accepted on input so a v2-emitted `ama:mem:...` reference
 // round-trips; `memory` stays accepted forever (#239). The `mem` alias is
 // canonicalized to `memory` on parse (below) so every existing `type ===
 // 'memory'` consumer transparently handles v2 input.
-const LEGACY_URN_RE = /^(?:hrn|urn):(org|memory|mem|agent|app|node|edge|user):(.+)$/;
+const LEGACY_URN_RE = /^(?:ama|hrn|urn):(org|memory|mem|agent|app|node|edge|user):(.+)$/;
 const LOC_RE = /^loc:(.+)$/;
 
 /**
- * Parse a URN input string, stripping the `hrn:`/`urn:<type>:` or `loc:` prefix.
+ * Parse a URN input string, stripping the `ama:`/`urn:<type>:` or `loc:` prefix.
  * Returns the type and bare value. The v2 `mem` type word is normalized to
  * `memory`. Unprefixed inputs are returned as type `'unknown'` for backwards
  * compatibility.
@@ -62,7 +62,7 @@ export function validateUrnType(parsed: LegacyParsedUrn, expected: LegacyUrnType
 /**
  * The prefix a refusal names a type by (#66): what a caller should write. The
  * parsed type stays `memory`, but the emitted scheme word is `mem`, and a loc is
- * written `loc:`, since no `hrn:loc:` URN exists.
+ * written `loc:`, since no `ama:loc:` URN exists.
  */
 function refusalSpelling(type: LegacyUrnType): string {
   if (type === 'loc') return 'loc:';

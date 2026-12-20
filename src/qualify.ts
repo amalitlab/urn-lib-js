@@ -22,13 +22,13 @@ const MIN_HIERARCHY_SEGMENTS: Record<ExpectedUrnType, number> = {
 // bare v2 node URN is ambiguous. org and user have no hierarchy and carry no v1 note. urn-lib-go carries the same text.
 const MIN_SEGMENTS_HINT: Record<ExpectedUrnType, string> = {
   org: '1 hierarchy segment (e.g., "acme.com")',
-  memory: '2 hierarchy segments (org:memory, e.g., "hrn:mem:acme.com:mmdata")',
-  agent: '2 hierarchy segments (org:agent-slug, e.g., "hrn:agent:acme.com:coding-agent")',
-  app: '2 hierarchy segments (org:app-slug, e.g., "hrn:app:acme.com:dev-app")',
-  node: '3 hierarchy segments (org:memory:loc, e.g., "hrn:node:acme.com:mmdata:review:sort-imports")',
-  edge: '3 hierarchy segments (org:memory:loc, e.g., "hrn:edge:acme.com:mmdata:intro:next")',
+  memory: '2 hierarchy segments (org:memory, e.g., "ama:mem:acme.com:mmdata")',
+  agent: '2 hierarchy segments (org:agent-slug, e.g., "ama:agent:acme.com:coding-agent")',
+  app: '2 hierarchy segments (org:app-slug, e.g., "ama:app:acme.com:dev-app")',
+  node: '3 hierarchy segments (org:memory:loc, e.g., "ama:node:acme.com:mmdata:review:sort-imports")',
+  edge: '3 hierarchy segments (org:memory:loc, e.g., "ama:edge:acme.com:mmdata:intro:next")',
   user: '1 hierarchy segment (the handle, e.g., "holger")',
-  secret: '2 hierarchy segments (owner root:name, e.g., "hrn:secret:acme.com:stripe-key"); an App secret is spelled hrn:secret:<root>:app:<app-slug>:<name>',
+  secret: '2 hierarchy segments (owner root:name, e.g., "ama:secret:acme.com:stripe-key"); an App secret is spelled ama:secret:<root>:app:<app-slug>:<name>',
 };
 
 /** Said after every hint that is not for org or user, so the v2 example does not read as a refusal of v1 input. */
@@ -55,7 +55,7 @@ export class UrnNotQualifiedError extends Error {
   constructor(offendingValue: string, cause?: UrnParseError, expectedType?: ExpectedUrnType) {
     const fixHint = expectedType
       ? `Expected a ${expectedType} URN with at least ${MIN_SEGMENTS_HINT[expectedType]}.${expectedType === 'org' || expectedType === 'user' ? '' : V1_STILL_ACCEPTED}`
-      : `Use the canonical form "hrn:<type>:<root>[:<segment>...]", for example "hrn:mem:acme.com:mmdata" — the owner root is mandatory at the API boundary.${V1_STILL_ACCEPTED}`;
+      : `Use the canonical form "ama:<type>:<root>[:<segment>...]", for example "ama:mem:acme.com:mmdata" — the owner root is mandatory at the API boundary.${V1_STILL_ACCEPTED}`;
     // A federated `<urn>@<instance>` (#27) keeps the gate's framing and says what it is (#53).
     super(cause?.reason === 'federation-not-supported'
       ? `URN "${offendingValue}" is not fully qualified: ${cause.message}`
@@ -69,15 +69,15 @@ export class UrnNotQualifiedError extends Error {
 
 /**
  * The `federation-not-supported` refusal `parseUrn` gives `input`, or null.
- * A bare input (no `hrn:`/`urn:` prefix, which this gate accepts) is judged as
+ * A bare input (no `ama:`/`urn:` prefix, which this gate accepts) is judged as
  * the expected type: `<root>::<mem>::<loc>@other.example` for a node is
- * `hrn:node:<root>::<mem>::<loc>@other.example`.
+ * `ama:node:<root>::<mem>::<loc>@other.example`.
  * A flat bare memory takes the v2 type word `mem`, the only one parseUrn reads flat (urn-lib-go#37).
  */
 function parserFederationRefusal(input: string, expectedType: ExpectedUrnType): UrnParseError | null {
   if (!input.includes('@')) return null;
   const typeWord = expectedType === 'memory' && !input.includes('::') ? 'mem' : expectedType;
-  const candidate = hasSchemePrefix(input) ? input : `hrn:${typeWord}:${input}`;
+  const candidate = hasSchemePrefix(input) ? input : `ama:${typeWord}:${input}`;
   try {
     parseUrn(candidate);
   } catch (err) {
@@ -89,7 +89,7 @@ function parserFederationRefusal(input: string, expectedType: ExpectedUrnType): 
 }
 
 /** An `@` straight after the type word is the `@<handle>` owner sigil, not a suffix (nor is a leading one). */
-const BEFORE_SIGIL_RE = /^(?:hrn|urn):[a-z][a-z0-9-]*:$/;
+const BEFORE_SIGIL_RE = /^(?:ama|hrn|urn):[a-z][a-z0-9-]*:$/;
 
 /** The index of the `@` of a trailing `@<instance>` suffix, or -1. */
 function suffixStart(input: string): number {
@@ -99,7 +99,7 @@ function suffixStart(input: string): number {
 }
 
 /**
- * `parseUrn` refuses some spellings this gate accepts (a two-atom `hrn:memory:`,
+ * `parseUrn` refuses some spellings this gate accepts (a two-atom `ama:memory:`,
  * a bare `@<handle>` owner), so its verdict alone let `<urn>@<instance>` pass as
  * local (#60). The rule: refuse when the gate would accept the text before the
  * last `@`. The grammar allows one suffix, so a text that itself ends in one is
@@ -125,8 +125,8 @@ function hasQualifiedShape(input: string, expectedType: ExpectedUrnType): boolea
   }
 }
 
-const QUAL_PREFIX_RE = /^(?:hrn|urn):([a-z][a-z0-9-]*):(.+)$/;
-const QUAL_PREFIX_STRIP_RE = /^(?:hrn|urn):[a-z][a-z0-9-]*:(.+)$/;
+const QUAL_PREFIX_RE = /^(?:ama|hrn|urn):([a-z][a-z0-9-]*):(.+)$/;
+const QUAL_PREFIX_STRIP_RE = /^(?:ama|hrn|urn):[a-z][a-z0-9-]*:(.+)$/;
 const TRIPLE_COLON_RE = /:{3,}/;
 
 /**
@@ -166,7 +166,7 @@ function assertQualifiedShape(input: string, expectedType: ExpectedUrnType): voi
   if (prefixType !== null && prefixType !== expectedType) {
     const isNodeRoleAlias = expectedType === 'node' && NODE_ROLE_ALIASES.has(prefixType);
     // The grammar-v2 `mem` type word aliases `memory` at the boundary (#697
-    // emission flip), so a v2-emitted `hrn:mem:root:slug` qualifies as a memory.
+    // emission flip), so a v2-emitted `ama:mem:root:slug` qualifies as a memory.
     const isMemoryAlias = expectedType === 'memory' && prefixType === 'mem';
     if (!isNodeRoleAlias && !isMemoryAlias) {
       throw new UrnNotQualifiedError(input, undefined, expectedType);
@@ -188,7 +188,7 @@ function assertQualifiedShape(input: string, expectedType: ExpectedUrnType): voi
 
 /**
  * The decomposition of a node or edge URN. `loc` is GRAMMAR-NORMALIZED: both
- * `hrn:node:acme.com::specs::cor:urn` and `hrn:node:acme.com:specs:cor:urn`
+ * `ama:node:acme.com::specs::cor:urn` and `ama:node:acme.com:specs:cor:urn`
  * yield `cor:urn`, so a caller never has to know which grammar it was handed.
  *
  * This is the reason to prefer these decomposers over `ParsedUrn.pathSegments`,
@@ -216,7 +216,7 @@ function splitNodeLikeUrn(input: string, expectedType: 'node' | 'edge'): NodeLik
   // atom and produce `loc: 'cor:urn#data'`, which is not a loc: no memory
   // contains it, `#` is outside the atom charset, and a caller using it as a
   // lookup key gets a silent miss. The v1 spelling of the same resource
-  // (`hrn:data:<root>::<mem>::<loc>`) yields a clean loc, so folding the
+  // (`ama:data:<root>::<mem>::<loc>`) yields a clean loc, so folding the
   // fragment in would make one resource decompose two different ways.
   let fragment: string | undefined;
   let urn = input;
@@ -247,7 +247,7 @@ function splitNodeLikeUrn(input: string, expectedType: 'node' | 'edge'): NodeLik
   //       (`<org>::<app>::<agent>::<role>::<loc>` — see the parser, where only
   //       the final segment is unbounded). Slicing a fixed two segments here
   //       silently moved most of a multi-segment memory into the loc.
-  //   v2: `hrn:<type>:<root>:<mem>:<loc...>` — the memory is exactly ONE atom
+  //   v2: `ama:<type>:<root>:<mem>:<loc...>` — the memory is exactly ONE atom
   //       after the root, and everything past it is the loc.
   //
   // Both still normalize to the same `loc` for the common 3-part case, which is
