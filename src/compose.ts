@@ -1,5 +1,5 @@
 // Canonical URN composition (specs 027 / 037). Ported verbatim from
-// hadron-server src/lib/urn.ts. Emits canonical `hrn:` form.
+// amalit-server src/lib/urn.ts. Emits canonical `hrn:` form.
 
 import { UrnParseError } from './errors.js';
 import { CANONICAL_SCHEME, hasSchemePrefix, normalizeScheme } from './scheme.js';

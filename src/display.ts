@@ -1,11 +1,11 @@
-// Display-chip parser/registry (spec-010). Ported from hadron-portal's
+// Display-chip parser/registry (spec-010). Ported from amalit-portal's
 // src/lib/urn/parse-urn.ts so downstream UI code no longer carries its own kind
 // regex (issue #1). This is DELIBERATELY separate from the canonical parser
 // (`parseUrn`): it is tolerant for rendering, splits a displayable URN into
 // `{ type, bareValue, fullUrn }`, accepts legacy `urn:` input, always emits
 // canonical `hrn:`, and falls back to `unknown` when a visible kind is missing
 // from the display registry — which keeps UI-registration gaps visible
-// (hadron-portal#393). Strict validation/canonical grammar still belongs to
+// (amalit-portal#393). Strict validation/canonical grammar still belongs to
 // `parseUrn` and the grammar corpus.
 
 import { CANONICAL_SCHEME, hasSchemePrefix } from './scheme.js';

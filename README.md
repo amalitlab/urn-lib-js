@@ -1,17 +1,17 @@
-# @hadron-memory/urn-lib-js
+# @amalit/urn-lib-js
 
-Hadron URN compose / parse / normalize for JavaScript & TypeScript.
+Amalit URN compose / parse / normalize for JavaScript & TypeScript.
 
-Paired with [`urn-lib-go`](https://github.com/hadron-memory/urn-lib-go). Both
+Paired with [`urn-lib-go`](https://github.com/amalitlab/urn-lib-go). Both
 implementations run the **same conformance corpus** (`fixtures/corpus.json`) —
 the corpus is the contract, so the two languages cannot drift. This exists to
 replace the copy-pasted URN parsers that had already drifted across
-hadron-server / portal / docs / cli (hadron-server#239, #693).
+amalit-server / portal / docs / cli (amalit-server#239, #693).
 
 ## Status
 
 **Increment 1 — v1-parity core.** This release ports the pure, self-contained
-slice of `hadron-server/src/lib/urn.ts` verbatim, behind the shared corpus:
+slice of `amalit-server/src/lib/urn.ts` verbatim, behind the shared corpus:
 
 - **scheme** — `CANONICAL_SCHEME`, `LEGACY_SCHEME`, `hasSchemePrefix`, `normalizeScheme`
 - **registry** — the locked type registry (`URN_TYPES`, `ROLE_MARKERS`, `RESERVED_SLUGS`, …)
@@ -23,11 +23,11 @@ slice of `hadron-server/src/lib/urn.ts` verbatim, behind the shared corpus:
 - **display** — `parseDisplayUrn`, `DISPLAY_URN_TYPES` (the tolerant spec-010 chip parser/registry — separate from the strict canonical parser; falls back to `unknown` for unregistered display kinds)
 - **errors** — `UrnParseError` + the machine-stable `UrnParseErrorReason` union
 
-**Grammar-v2 flat forms** (hadron-server#694) are ported: `parseUrnV2` /
+**Grammar-v2 flat forms** (amalit-server#694) are ported: `parseUrnV2` /
 `composeUrnV2` / `isFlatV2` over `hrn:<type>:<root>[:<segment>...]` (single
 colon, no sigil), additive to the v1 surface.
 
-**Per-entity v2 shapes** (hadron-server#696, decision D-2026-07-15-006) are
+**Per-entity v2 shapes** (amalit-server#696, decision D-2026-07-15-006) are
 ported too:
 
 - **secret** — two shapes, and the arity decides which: `hrn:secret:<root>:<name>`
@@ -68,8 +68,8 @@ Typed helpers: `composeSecretUrnV2`, `composeAppSecretUrnV2`, `parseSecretUrnV2`
 `parseNodeRevUrnV2`.
 
 Not yet ported (later increments, gated by the same corpus): legacy chain→flat
-**normalization** + the stored alias map (hadron-server#697) and the unified
-principal-**pool** enforcement (hadron-server#692).
+**normalization** + the stored alias map (amalit-server#697) and the unified
+principal-**pool** enforcement (amalit-server#692).
 
 ## Getting a loc: use the decomposers, not `pathSegments`
 
@@ -127,12 +127,12 @@ more permissive than `parseUrn` for the same input.
 
 **Known gap:** there is no `splitMemoryUrn` yet. v2 leaves `mem` arity
 unconstrained, so `hrn:mem:<root>:<a>:<b>:<c>` cannot be split into containers
-vs leaf until the v2 spec pins it (hadron-server#698).
+vs leaf until the v2 spec pins it (amalit-server#698).
 
 ## Usage
 
 ```ts
-import { normalizeUrnForLookup, validateOrgSlug, UrnParseError } from '@hadron-memory/urn-lib-js';
+import { normalizeUrnForLookup, validateOrgSlug, UrnParseError } from '@amalit/urn-lib-js';
 
 normalizeUrnForLookup('acme.com::specs::cor:urn'); // 'acme.com:specs:cor:urn'
 
@@ -213,7 +213,7 @@ greenfield v2-only is still Proposed in cor:urn:010:01).
 
 `hrn:appkey:<root>:<app-slug>:<key-id>` addresses one credential of an App
 (cor:urn:010:01, App key row; Decided, Holger 2026-11-26, answer A on
-hadron-server#4528). It has exactly two segments after the root, like
+amalit-server#4528). It has exactly two segments after the root, like
 `hrn:grant`, with the App slug as the container and the key's id as the leaf.
 Use `composeAppKeyUrnV2` with the key's id. It parses through `parseUrnV2`,
 renders its own display badge, normalizes a legacy `urn:` prefix to `hrn:`,
@@ -265,12 +265,12 @@ like any unregistered type word (`unknown-type`; the unknown chip in
 takes `org:<name>` (`hrn:aiconf:acme.com:org:default`); `app` and `agent` take
 `<kind>:<owner-slug>:<name>` (`hrn:aiconf:acme.com:app:mealplan:default`). Any
 other kind is refused as `invalid-segment-shape`, `server` included: a
-HadronServer owner has no URN form, so the lib builds nothing for it. Under the
+AmalitServer owner has no URN form, so the lib builds nothing for it. Under the
 reserved roots `server` and `platform` the config takes exactly one part, the
 name (`hrn:aiconf:server:default`); no owner kind follows. A name is one atom
 under the ordinary rule, so one ending in `-` or `_` is refused. Build with
 `composeUrnV2('aiconf', root, ...parts)`. The lib checks shape only: whether the
-kind matches the config's real owner is resolution (hadron-server#3857).
+kind matches the config's real owner is resolution (amalit-server#3857).
 
 ## Federation: `<urn>@<instance>` is refused (reserved, not built)
 
@@ -328,10 +328,10 @@ A release is a pushed tag; nothing is published by hand and no npm token exists.
    it publishes that tarball with `npm publish --ignore-scripts`, authenticating to npm with
    GitHub's OIDC identity (trusted publishing). If two tags run out of order and npm refuses the older
    version, it is published under the dist-tag `older-than-latest` so `latest` stays on the newest.
-4. Check the result with `npm view @hadron-memory/urn-lib-js version`.
+4. Check the result with `npm view @amalit/urn-lib-js version`.
 
 The workflow file must stay named `publish.yml`: npm's Trusted Publisher configuration
-(organization `hadron-memory`, repository `urn-lib-js`, workflow `publish.yml`) matches on it.
+(organization `amalitlab`, repository `urn-lib-js`, workflow `publish.yml`) matches on it.
 
 **Owner decision, not part of the build:** once the trusted publisher is configured, anyone who
 can push a `v*` tag to this repository triggers a publish. Whether to restrict `v*` tag creation

@@ -1,7 +1,7 @@
 {
-  "name": "@hadron-memory/urn-lib-js",
+  "name": "@amalit/urn-lib-js",
   "version": "0.0.28",
-  "description": "Hadron URN compose/parse/normalize — fixture-corpus-driven, cross-language parity with urn-lib-go",
+  "description": "Amalit URN compose/parse/normalize — fixture-corpus-driven, cross-language parity with urn-lib-go",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -24,7 +24,7 @@
     "typecheck": "tsc --noEmit"
   },
   "keywords": [
-    "hadron",
+    "amalit",
     "urn",
     "identifier",
     "parser"
@@ -35,7 +35,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/hadron-memory/urn-lib-js.git"
+    "url": "https://github.com/amalitlab/urn-lib-js.git"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

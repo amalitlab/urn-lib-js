@@ -1,4 +1,4 @@
-// API-boundary URN qualification (spec 022). Ported verbatim from hadron-server
+// API-boundary URN qualification (spec 022). Ported verbatim from amalit-server
 // src/lib/urn.ts. assertFullyQualifiedUrn / splitNodeUrn throw
 // UrnNotQualifiedError (distinct from UrnParseError) — the boundary gate.
 

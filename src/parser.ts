@@ -1,4 +1,4 @@
-// Canonical-form URN parser (spec 021). Ported verbatim from hadron-server
+// Canonical-form URN parser (spec 021). Ported verbatim from amalit-server
 // src/lib/urn.ts. Throws UrnParseError on any acceptance-rule violation.
 
 import { UrnParseError } from './errors.js';

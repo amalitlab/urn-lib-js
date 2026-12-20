@@ -1,4 +1,4 @@
-// Slug validation + derivation. Ported verbatim from hadron-server src/lib/urn.ts.
+// Slug validation + derivation. Ported verbatim from amalit-server src/lib/urn.ts.
 
 import { UrnParseError } from './errors.js';
 import { RESERVED_SLUGS } from './registry.js';

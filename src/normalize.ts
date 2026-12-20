@@ -1,4 +1,4 @@
-// Normalization helpers. Ported verbatim from hadron-server src/lib/urn.ts.
+// Normalization helpers. Ported verbatim from amalit-server src/lib/urn.ts.
 
 import { MEMORY_ROLE_MARKERS } from './registry.js';
 

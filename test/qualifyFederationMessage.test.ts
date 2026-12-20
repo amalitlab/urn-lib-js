@@ -22,7 +22,7 @@ describe('federation refusal message (issue #53)', () => {
     expect(err.message).toBe(`URN "${input}" is not fully qualified: ${err.parseCause!.message}`);
   });
 
-  // hadron-server's refEcho matches this prefix (period, space) to keep the hint. It routes a federated refusal by
+  // amalit-server's refEcho matches this prefix (period, space) to keep the hint. It routes a federated refusal by
   // parseCause.reason before looking at the message, so the colon above does not reach that match.
   it('keeps the ". " prefix on every other refusal', () => {
     expect(refusal('hrn:node:acme.com').message).toMatch(/^URN "hrn:node:acme\.com" is not fully qualified\. Expected a node URN/);

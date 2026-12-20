@@ -1,4 +1,4 @@
-// URN error types. Ported verbatim (reason codes) from hadron-server
+// URN error types. Ported verbatim (reason codes) from amalit-server
 // src/lib/urn.ts — the reason code is the cross-language contract; the human
 // message text is NOT (it may differ per implementation until reconciled).
 
@@ -24,7 +24,7 @@ export type UrnParseErrorReason =
   | 'wrong-type' // a typed parser was given a well-formed URN of another type (urn-lib-go#27)
   | 'federation-not-supported'; // a complete URN followed by `@<instance>`: federation is reserved, not built (#27)
 
-// Ported verbatim from hadron-server src/lib/urn.ts so error messages are
+// Ported verbatim from amalit-server src/lib/urn.ts so error messages are
 // byte-identical to the original (Constitution Principle III phrasing).
 function messageFor(input: string, reason: UrnParseErrorReason, offending?: string): string {
   const cite = offending && offending !== input ? ` (offending: "${offending}")` : '';

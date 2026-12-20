@@ -1,6 +1,6 @@
-// Grammar v2 — the FLAT, pool-rooted forms (hadron-server#694, decision
+// Grammar v2 — the FLAT, pool-rooted forms (amalit-server#694, decision
 // D-2026-07-15-001). ADDITIVE and coexisting with the v1 surface: v1 parse/
-// compose stay for the transition, and hadron-server keeps EMITTING v1 until
+// compose stay for the transition, and amalit-server keeps EMITTING v1 until
 // the online migration (#697) flips it. This module gives strict v2 parse/
 // compose so v2 can be built and tested now.
 //
@@ -133,9 +133,9 @@ function validateSecretArity(input: string, root: string, segments: string[]): v
  * owner kind (`hrn:aiconf:server:default`). Under an ordinary root the owner
  * kind (an exact, lowercase match on the first segment) fixes the arity: `org`
  * takes `org:<name>`, `app` and `agent` take `<kind>:<owner-slug>:<name>`. Any
- * other first segment is refused, `server` included: a HadronServer owner has
+ * other first segment is refused, `server` included: a AmalitServer owner has
  * no URN form. Whether the kind matches the config's real owner is resolution
- * (hadron-server#3857), not shape.
+ * (amalit-server#3857), not shape.
  */
 function validateAiConfArity(input: string, root: string, segments: string[]): void {
   const bad = () => new UrnParseError(input, 'invalid-segment-shape');
@@ -240,7 +240,7 @@ export function isFlatV2(input: string): boolean {
 }
 
 // ─── Per-entity typed helpers (#696) ────────────────────────────────────────
-// Thin, self-documenting wrappers so consumers (hadron-server) never hand-build
+// Thin, self-documenting wrappers so consumers (amalit-server) never hand-build
 // these strings and never re-implement the end-anchored noderev split.
 
 /** Compose `hrn:secret:<root>:<name>` (org/user root + a single name atom). */
@@ -326,7 +326,7 @@ export function composeGrantUrnV2(root: string, app: string, grantId: string): s
 
 /**
  * Compose `hrn:appkey:<root>:<app>:<key-id>` using the App key's id (cor:urn:010:01 App key row,
- * Decided Holger 2026-11-26, answer A on hadron-server#4528). The leaf is the key's ID, never its
+ * Decided Holger 2026-11-26, answer A on amalit-server#4528). The leaf is the key's ID, never its
  * label (free text, renameable) and never its preview or hash (derived from the secret); the URN is
  * computed, not stored. The id is one ordinary atom — the server's Prisma default is a cuid and its
  * client extension mints its own ids, so more than one shape exists and NO id format is matched

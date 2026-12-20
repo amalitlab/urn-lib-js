@@ -1,4 +1,4 @@
-// Scheme prefix (issue #239). `hrn:` (Hadron Resource Name, AWS-`arn:`-style)
+// Scheme prefix (issue #239). `hrn:` (Amalit Resource Name, AWS-`arn:`-style)
 // is the CANONICAL prefix; the legacy `urn:` prefix is accepted on input
 // forever — no deprecation. Every emission path composes `hrn:`.
 

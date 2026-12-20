@@ -1,6 +1,6 @@
-// The type registry (locked). Ported from hadron-server src/lib/urn.ts.
+// The type registry (locked). Ported from amalit-server src/lib/urn.ts.
 // NOTE: this is the v1-parity registry. The grammar-v2 changes (add `apprun`,
-// demote `data` to a fragment, etc. — hadron-server#694/#696) land in a later
+// demote `data` to a fragment, etc. — amalit-server#694/#696) land in a later
 // increment behind the same fixture corpus.
 
 /** Core URN types. */
