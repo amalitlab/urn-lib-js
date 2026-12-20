@@ -133,7 +133,7 @@ function validateSecretArity(input: string, root: string, segments: string[]): v
  * owner kind (`ama:aiconf:server:default`). Under an ordinary root the owner
  * kind (an exact, lowercase match on the first segment) fixes the arity: `org`
  * takes `org:<name>`, `app` and `agent` take `<kind>:<owner-slug>:<name>`. Any
- * other first segment is refused, `server` included: a AmalitServer owner has
+ * other first segment is refused, `server` included: an AmalitServer owner has
  * no URN form. Whether the kind matches the config's real owner is resolution
  * (amalit-server#3857), not shape.
  */
@@ -229,6 +229,7 @@ export function composeUrnV2(type: string, root: string, ...segments: string[]):
 }
 
 /** True when `input` is already a canonical grammar-v2 flat URN (round-trips). */
+// True only for the canonical `ama:` spelling: an `hrn:`/`urn:` input parses but does not round-trip, so it is false here.
 export function isFlatV2(input: string): boolean {
   try {
     const p = parseUrnV2(input);

@@ -24,5 +24,5 @@ export function hasSchemePrefix(input: string): boolean {
  * scheme prefix (bare URNs) and already-canonical inputs pass through.
  */
 export function normalizeScheme(input: string): string {
-  return input.startsWith('urn:') || input.startsWith('hrn:') ? `ama:${input.slice(4)}` : input;
+  return input.startsWith('urn:') || input.startsWith('hrn:') ? `${CANONICAL_SCHEME}:${input.slice(LEGACY_SCHEME.length + 1)}` : input;
 }

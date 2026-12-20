@@ -12,7 +12,18 @@ amalit-server / portal / docs / cli (amalit-server#239, #693).
 
 New URNs are always emitted with the `ama:` scheme. For input, `ama:`, the
 pre-rename `hrn:` (Hadron Resource Name) and the legacy `urn:` are all accepted
-forever and normalize to `ama:`. `ama`, `hrn` and `urn` are reserved root words.
+forever and normalize to `ama:`. `ama`, `hrn` and `urn` are reserved root words (an org or user
+already named `ama` or `hrn` is refused from this release on; check before adopting).
+
+`isFlatV2` and `isParserCanonical` answer true only for the canonical `ama:` spelling, so
+an `hrn:` or `urn:` input is false by design (it parses, but it does not round-trip).
+`parseFor` keeps a stored row's URN as written (scheme differences are tolerated, #239), so a
+store may hold both `hrn:` and `ama:` rows until its owner migrates them; this library does
+not rewrite stored rows.
+
+This is a breaking release of the package under its new name: `@amalit/urn-lib-js` starts at
+0.1.0, and the `scheme` literal type of the parsed shapes is now `'ama'`. The old
+`@hadron-memory/urn-lib-js` is deprecated in favour of it.
 
 ## Status
 
