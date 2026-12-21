@@ -1,10 +1,10 @@
-// Grammar v2 — the FLAT, pool-rooted forms (hadron-server#694, decision
+// Grammar v2 — the FLAT, pool-rooted forms (amalit-server#694, decision
 // D-2026-07-15-001). ADDITIVE and coexisting with the v1 surface: v1 parse/
-// compose stay for the transition, and hadron-server keeps EMITTING v1 until
+// compose stay for the transition, and amalit-server keeps EMITTING v1 until
 // the online migration (#697) flips it. This module gives strict v2 parse/
 // compose so v2 can be built and tested now.
 //
-// v2 shape:   hrn:<type>:<root>[:<segment>...][#<fragment>]   (single colon)
+// v2 shape:   ama:<type>:<root>[:<segment>...][#<fragment>]   (single colon)
 //   root     = ONE atom — the owner principal (org domain OR user handle) from
 //              the unified per-server pool. No `@` sigil, no `user:`/`org:`
 //              marker (the pool makes the root unambiguous by itself).
@@ -13,15 +13,15 @@
 //              standalone type to a `#data` fragment of its parent (#696).
 //
 // Per-entity arity/container semantics (#696, decision D-2026-07-15-006):
-//   secret   hrn:secret:<root>:<name>                 — org/user root + 1 name atom.
-//   apprun   hrn:apprun:<root>:<app>:<run-id>         — fixed 2 segments.
-//   worker   hrn:worker:<root>:<app>:<worker-slug>    — fixed 2 segments. The leaf
+//   secret   ama:secret:<root>:<name>                 — org/user root + 1 name atom.
+//   apprun   ama:apprun:<root>:<app>:<run-id>         — fixed 2 segments.
+//   worker   ama:worker:<root>:<app>:<worker-slug>    — fixed 2 segments. The leaf
 //            is the Worker's DERIVED slug column, never its display name (which
 //            carries no charset constraint) — see cor:agt:020:02.
-//   noderev  hrn:noderev:<root>:<mem>:<loc...>:<rev>  — END-ANCHORED: last atom is
+//   noderev  ama:noderev:<root>:<mem>:<loc...>:<rev>  — END-ANCHORED: last atom is
 //            the revision id, the first post-root atom is the memory, everything
 //            between is the (variable-length, opaque) node loc.
-//   node/edge  hrn:<type>:<root>:<mem>:<loc...>       — the loc is an OPAQUE
+//   node/edge  ama:<type>:<root>:<mem>:<loc...>       — the loc is an OPAQUE
 //            terminal (never re-split into source:target for an edge).
 //   node-data  <node-or-apprun-urn>#data              — `#data` fragment.
 //
@@ -59,8 +59,8 @@ export const V2_FRAGMENTS: ReadonlySet<string> = new Set<string>(['data']);
 export const FRAGMENT_PARENT_TYPES: ReadonlySet<string> = new Set<string>(['node', 'apprun']);
 
 export interface ParsedUrnV2 {
-  /** Always canonical `hrn` after parse (a legacy `urn:` scheme is normalized). */
-  scheme: 'hrn';
+  /** Always canonical `ama` after parse (a legacy `urn:` scheme is normalized). */
+  scheme: 'ama';
   type: string;
   /** The owner root atom (org domain or user handle). */
   root: string;
@@ -70,7 +70,7 @@ export interface ParsedUrnV2 {
   fragment?: string;
 }
 
-const V2_PREFIX_RE = /^(hrn|urn):([a-z][a-z0-9-]*):(.+)$/;
+const V2_PREFIX_RE = /^(ama|hrn|urn):([a-z][a-z0-9-]*):(.+)$/;
 
 /**
  * Per-type flat-segment arity check (#696). `segments` is everything AFTER the
@@ -83,24 +83,24 @@ function validateV2Arity(input: string, type: string, segments: string[], root: 
     case 'secret': // flat `<root>:<name>` or the App shape `<root>:app:<app-slug>:<name>` (urn-lib-js#40).
       validateSecretArity(input, root, segments);
       break;
-    case 'apprun': // hrn:apprun:<root>:<app>:<run-id>
-    case 'worker': // hrn:worker:<root>:<app>:<worker-slug>
-    case 'ticker': // hrn:ticker:<root>:<app>:<ticker-slug>
-    case 'agenttask': // hrn:agenttask:<root>:<app>:<handle>
-    case 'appevent': // hrn:appevent:<root>:<app>:<event-id>
-    case 'grant': // hrn:grant:<root>:<app>:<grant-id>
-    case 'appkey': // hrn:appkey:<root>:<app>:<key-id>
-    case 'eventcode': // hrn:eventcode:<root>:<agent-slug>:<code>
+    case 'apprun': // ama:apprun:<root>:<app>:<run-id>
+    case 'worker': // ama:worker:<root>:<app>:<worker-slug>
+    case 'ticker': // ama:ticker:<root>:<app>:<ticker-slug>
+    case 'agenttask': // ama:agenttask:<root>:<app>:<handle>
+    case 'appevent': // ama:appevent:<root>:<app>:<event-id>
+    case 'grant': // ama:grant:<root>:<app>:<grant-id>
+    case 'appkey': // ama:appkey:<root>:<app>:<key-id>
+    case 'eventcode': // ama:eventcode:<root>:<agent-slug>:<code>
       if (segments.length !== 2) throw new UrnParseError(input, 'invalid-segment-shape');
       break;
-    case 'noderev': // hrn:noderev:<root>:<mem>:<loc...>:<rev> — mem + >=1 loc atom + rev.
+    case 'noderev': // ama:noderev:<root>:<mem>:<loc...>:<rev> — mem + >=1 loc atom + rev.
       if (segments.length < 3) throw new UrnParseError(input, 'invalid-segment-shape');
       break;
-    case 'node': // hrn:node:<root>:<mem>:<loc...> — a memory + at least one loc atom.
-    case 'edge': // hrn:edge:<root>:<mem>:<loc...> — the loc is an opaque terminal.
+    case 'node': // ama:node:<root>:<mem>:<loc...> — a memory + at least one loc atom.
+    case 'edge': // ama:edge:<root>:<mem>:<loc...> — the loc is an opaque terminal.
       if (segments.length < 2) throw new UrnParseError(input, 'invalid-segment-shape');
       break;
-    case 'aiconf': // hrn:aiconf:<root>:<owner-kind>[:<owner-slug>]:<name> — the kind word decides (below).
+    case 'aiconf': // ama:aiconf:<root>:<owner-kind>[:<owner-slug>]:<name> — the kind word decides (below).
       validateAiConfArity(input, root, segments);
       break;
     default:
@@ -113,7 +113,7 @@ const RESERVED_ROOTS: ReadonlySet<string> = new Set<string>(['server', 'platform
 
 /**
  * `secret` arity (urn-lib-js#40, cor:urn:010:01 r81). Arity decides the shape: ONE part after the root is the flat
- * org/user secret (`hrn:secret:acme.com:app` is a flat secret that happens to be named `app`); exactly THREE parts
+ * org/user secret (`ama:secret:acme.com:app` is a flat secret that happens to be named `app`); exactly THREE parts
  * whose first is the literal lowercase `app` is the App shape `<root>:app:<app-slug>:<name>`. Everything else is
  * refused: two parts, four or more, and any other marker (`APP`, `memory`, `org`, `agent`, `user`). The App shape
  * never takes a reserved root (`server`, `platform`, case-insensitive: an owner kind never sits under one). The slug
@@ -130,12 +130,12 @@ function validateSecretArity(input: string, root: string, segments: string[]): v
 /**
  * `aiconf` arity (urn-lib-js#29, cor:urn:010:01 r59 V60-V63). Under a reserved
  * root the config is server/platform-level: exactly ONE part, the name, and no
- * owner kind (`hrn:aiconf:server:default`). Under an ordinary root the owner
+ * owner kind (`ama:aiconf:server:default`). Under an ordinary root the owner
  * kind (an exact, lowercase match on the first segment) fixes the arity: `org`
  * takes `org:<name>`, `app` and `agent` take `<kind>:<owner-slug>:<name>`. Any
- * other first segment is refused, `server` included: a HadronServer owner has
+ * other first segment is refused, `server` included: an AmalitServer owner has
  * no URN form. Whether the kind matches the config's real owner is resolution
- * (hadron-server#3857), not shape.
+ * (amalit-server#3857), not shape.
  */
 function validateAiConfArity(input: string, root: string, segments: string[]): void {
   const bad = () => new UrnParseError(input, 'invalid-segment-shape');
@@ -207,7 +207,7 @@ function parseUrnV2Strict(input: string): ParsedUrnV2 {
   if (fragment !== undefined && !FRAGMENT_PARENT_TYPES.has(type)) {
     throw new UrnParseError(input, 'invalid-segment-shape', `#${fragment}`);
   }
-  const parsed: ParsedUrnV2 = { scheme: 'hrn', type, root: root!, segments };
+  const parsed: ParsedUrnV2 = { scheme: 'ama', type, root: root!, segments };
   if (fragment !== undefined) parsed.fragment = fragment;
   return parsed;
 }
@@ -229,6 +229,7 @@ export function composeUrnV2(type: string, root: string, ...segments: string[]):
 }
 
 /** True when `input` is already a canonical grammar-v2 flat URN (round-trips). */
+// True only for the canonical `ama:` spelling: an `hrn:`/`urn:` input parses but does not round-trip, so it is false here.
 export function isFlatV2(input: string): boolean {
   try {
     const p = parseUrnV2(input);
@@ -240,16 +241,16 @@ export function isFlatV2(input: string): boolean {
 }
 
 // ─── Per-entity typed helpers (#696) ────────────────────────────────────────
-// Thin, self-documenting wrappers so consumers (hadron-server) never hand-build
+// Thin, self-documenting wrappers so consumers (amalit-server) never hand-build
 // these strings and never re-implement the end-anchored noderev split.
 
-/** Compose `hrn:secret:<root>:<name>` (org/user root + a single name atom). */
+/** Compose `ama:secret:<root>:<name>` (org/user root + a single name atom). */
 export function composeSecretUrnV2(root: string, name: string): string {
   return composeUrnV2('secret', root, name);
 }
 
 /**
- * Compose the App secret URN `hrn:secret:<root>:app:<app-slug>:<name>` (urn-lib-js#40). Emits the lowercase `app`
+ * Compose the App secret URN `ama:secret:<root>:app:<app-slug>:<name>` (urn-lib-js#40). Emits the lowercase `app`
  * marker and refuses whatever `parseUrnV2` refuses (a reserved root, a malformed slug or name).
  */
 export function composeAppSecretUrnV2(root: string, appSlug: string, name: string): string {
@@ -261,8 +262,8 @@ export function composeAppSecretUrnV2(root: string, appSlug: string, name: strin
  * is the flat org/user secret; `'app'` is the App secret. Same `scheme`/`type`/`root` fields as `ParsedNodeRevUrnV2`.
  */
 export type ParsedSecretUrnV2 =
-  | { scheme: 'hrn'; type: 'secret'; ownerKind: 'root'; root: string; name: string }
-  | { scheme: 'hrn'; type: 'secret'; ownerKind: 'app'; root: string; appSlug: string; name: string };
+  | { scheme: 'ama'; type: 'secret'; ownerKind: 'root'; root: string; name: string }
+  | { scheme: 'ama'; type: 'secret'; ownerKind: 'app'; root: string; appSlug: string; name: string };
 
 /**
  * Parse a v2 `secret` URN and say whose it is: `root` (org or user root, flat `<root>:<name>`) or `app`
@@ -273,17 +274,17 @@ export function parseSecretUrnV2(input: string): ParsedSecretUrnV2 {
   const p = parseUrnV2(input);
   // No fragment check: parseUrnV2 already refuses a fragment on a secret.
   if (p.type !== 'secret') throw new UrnParseError(input, 'wrong-type');
-  if (p.segments.length === 1) return { scheme: 'hrn', type: 'secret', ownerKind: 'root', root: p.root, name: p.segments[0]! };
-  return { scheme: 'hrn', type: 'secret', ownerKind: 'app', root: p.root, appSlug: p.segments[1]!, name: p.segments[2]! };
+  if (p.segments.length === 1) return { scheme: 'ama', type: 'secret', ownerKind: 'root', root: p.root, name: p.segments[0]! };
+  return { scheme: 'ama', type: 'secret', ownerKind: 'app', root: p.root, appSlug: p.segments[1]!, name: p.segments[2]! };
 }
 
-/** Compose `hrn:apprun:<root>:<app>:<run-id>`. */
+/** Compose `ama:apprun:<root>:<app>:<run-id>`. */
 export function composeAppRunUrnV2(root: string, app: string, runId: string): string {
   return composeUrnV2('apprun', root, app, runId);
 }
 
 /**
- * Compose `hrn:worker:<root>:<app>:<worker-slug>` — a Worker, the named casting
+ * Compose `ama:worker:<root>:<app>:<worker-slug>` — a Worker, the named casting
  * of an Agent into an App (`cor:dmo:050:11`). The leaf atom is the Worker's
  * stored `slug` column, DERIVED from its name at cast time and iterated to
  * uniqueness; it is never the display name, which carries no charset constraint
@@ -293,13 +294,13 @@ export function composeWorkerUrnV2(root: string, app: string, workerSlug: string
   return composeUrnV2('worker', root, app, workerSlug);
 }
 
-/** Compose `hrn:ticker:<root>:<app>:<ticker-slug>` using the permanent derived slug. */
+/** Compose `ama:ticker:<root>:<app>:<ticker-slug>` using the permanent derived slug. */
 export function composeTickerUrnV2(root: string, app: string, tickerSlug: string): string {
   return composeUrnV2('ticker', root, app, tickerSlug);
 }
 
 /**
- * Compose `hrn:agenttask:<root>:<app>:<handle>` using the task's handle `AT<n>(.<n>)*` (ruling 0065), EMITTED ENTIRELY
+ * Compose `ama:agenttask:<root>:<app>:<handle>` using the task's handle `AT<n>(.<n>)*` (ruling 0065), EMITTED ENTIRELY
  * IN LOWER CASE (ruling 0278): `AT3.405` composes as `...:at3.405`, and so does `at3.405`. Parse stays case-insensitive
  * about what it is given but keeps the leaf verbatim, so the lower-case form is this composer's emission, not a parse
  * normalization (the shared corpus pins both).
@@ -314,19 +315,19 @@ export function composeAgentTaskUrnV2(root: string, app: string, handle: string)
   return composeUrnV2('agenttask', root, app, typeof handle === 'string' ? handle.replace(/[A-Z]/g, (c) => c.toLowerCase()) : handle);
 }
 
-/** Compose `hrn:appevent:<root>:<app>:<event-id>` using the event's id (cor:urn:010:01, App event). */
+/** Compose `ama:appevent:<root>:<app>:<event-id>` using the event's id (cor:urn:010:01, App event). */
 export function composeAppEventUrnV2(root: string, app: string, eventId: string): string {
   return composeUrnV2('appevent', root, app, eventId);
 }
 
-/** Compose `hrn:grant:<root>:<app>:<grant-id>` using the grant's id (cor:urn:010:01 Grant row, ruling 0255 item 9). */
+/** Compose `ama:grant:<root>:<app>:<grant-id>` using the grant's id (cor:urn:010:01 Grant row, ruling 0255 item 9). */
 export function composeGrantUrnV2(root: string, app: string, grantId: string): string {
   return composeUrnV2('grant', root, app, grantId);
 }
 
 /**
- * Compose `hrn:appkey:<root>:<app>:<key-id>` using the App key's id (cor:urn:010:01 App key row,
- * Decided Holger 2026-11-26, answer A on hadron-server#4528). The leaf is the key's ID, never its
+ * Compose `ama:appkey:<root>:<app>:<key-id>` using the App key's id (cor:urn:010:01 App key row,
+ * Decided Holger 2026-11-26, answer A on amalit-server#4528). The leaf is the key's ID, never its
  * label (free text, renameable) and never its preview or hash (derived from the secret); the URN is
  * computed, not stored. The id is one ordinary atom — the server's Prisma default is a cuid and its
  * client extension mints its own ids, so more than one shape exists and NO id format is matched
@@ -336,13 +337,13 @@ export function composeAppKeyUrnV2(root: string, app: string, keyId: string): st
   return composeUrnV2('appkey', root, app, keyId);
 }
 
-/** Compose `hrn:eventcode:<root>:<agent-slug>:<code>`, keyed on the Team Agent (cor:urn:010:01). */
+/** Compose `ama:eventcode:<root>:<agent-slug>:<code>`, keyed on the Team Agent (cor:urn:010:01). */
 export function composeEventCodeUrnV2(root: string, agentSlug: string, code: string): string {
   return composeUrnV2('eventcode', root, agentSlug, code);
 }
 
 /**
- * Compose `hrn:noderev:<root>:<mem>:<loc...>:<rev>`. `loc` may be a multi-atom
+ * Compose `ama:noderev:<root>:<mem>:<loc...>:<rev>`. `loc` may be a multi-atom
  * node loc (colon-joined, e.g. `tasks:run-bg-code-gen`); it is split into its
  * atoms so the terminal `rev` stays end-anchored.
  */
@@ -360,14 +361,14 @@ export function composeDataFragmentV2(parentUrn: string): string {
   if (!FRAGMENT_PARENT_TYPES.has(p.type) || p.fragment !== undefined) {
     throw new UrnParseError(parentUrn, 'invalid-segment-shape', parentUrn);
   }
-  // Recompose from the parsed pieces so the result is always canonical `hrn:` —
+  // Recompose from the parsed pieces so the result is always canonical `ama:` —
   // a legacy `urn:`-scheme parent must not leak its scheme into the emission
   // (every compose path emits canonical, and isFlatV2 must accept the result).
   return `${CANONICAL_SCHEME}:${p.type}:${[p.root, ...p.segments].join(':')}#data`;
 }
 
 export interface ParsedNodeRevUrnV2 {
-  scheme: 'hrn';
+  scheme: 'ama';
   type: 'noderev';
   root: string;
   /** The memory slug (first atom after root). */
@@ -379,7 +380,7 @@ export interface ParsedNodeRevUrnV2 {
 }
 
 /**
- * Parse and END-ANCHORED-decompose a `hrn:noderev:…` URN (#696). The LAST atom
+ * Parse and END-ANCHORED-decompose a `ama:noderev:…` URN (#696). The LAST atom
  * is the revision id; the FIRST post-root atom is the memory slug; everything
  * between is the variable-length, opaque node loc. Throws `UrnParseError` for a
  * non-noderev or malformed input.
@@ -390,5 +391,5 @@ export function parseNodeRevUrnV2(input: string): ParsedNodeRevUrnV2 {
   const memory = p.segments[0]!;
   const rev = p.segments[p.segments.length - 1]!;
   const loc = p.segments.slice(1, -1).join(':');
-  return { scheme: 'hrn', type: 'noderev', root: p.root, memory, loc, rev };
+  return { scheme: 'ama', type: 'noderev', root: p.root, memory, loc, rev };
 }

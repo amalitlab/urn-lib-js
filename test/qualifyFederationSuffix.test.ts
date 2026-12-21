@@ -17,7 +17,7 @@ function refusal(f: () => void): UrnNotQualifiedError | null {
 }
 
 describe('stacked suffixes', () => {
-  const core = 'hrn:memory:acme.com:slug';
+  const core = 'ama:memory:acme.com:slug';
   const gate = (n: number) => refusal(() => assertFullyQualifiedUrn(core + '@a.example'.repeat(n), 'memory'));
 
   it('refuses every count above one, with no federation cause', () => {
@@ -35,12 +35,12 @@ describe('stacked suffixes', () => {
     const start = performance.now();
     for (const [input, type] of [
       [core + suffixes, 'memory'],
-      ['hrn:node:acme.com:mem:loc' + suffixes, 'node'],
+      ['ama:node:acme.com:mem:loc' + suffixes, 'node'],
     ] as const) {
       expect(refusal(() => assertFullyQualifiedUrn(input, type))).not.toBeNull();
     }
     for (const parse of [parseUrn, parseUrnV2]) {
-      for (const input of [core + suffixes, 'hrn:mem:acme.com:slug' + suffixes, 'hrn:org:acme.com' + suffixes, core + '#data' + suffixes]) {
+      for (const input of [core + suffixes, 'ama:mem:acme.com:slug' + suffixes, 'ama:org:acme.com' + suffixes, core + '#data' + suffixes]) {
         expect(() => parse(input)).toThrow(UrnParseError);
       }
     }

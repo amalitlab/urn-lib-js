@@ -1,4 +1,4 @@
-# Publishes @hadron-memory/urn-lib-js to npm with trusted publishing (OIDC):
+# Publishes @amalit/urn-lib-js to npm with trusted publishing (OIDC):
 # no npm token and no one-time code. The filename is load-bearing: npm matches
 # the Trusted Publisher configuration on `publish.yml` and does not check it
 # when it is saved. Do not rename it without changing the npm configuration.
@@ -95,7 +95,7 @@ jobs:
           tgz=$(ls pkg/*.tgz)
           version=$(tar -xzOf "$tgz" package/package.json | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).version")
           if ! npm publish --ignore-scripts "./$tgz"; then
-            versions=$(npm view @hadron-memory/urn-lib-js versions --json)
+            versions=$(npm view @amalit/urn-lib-js versions --json)
             node -e '
               const t = process.argv[1];
               const all = [].concat(JSON.parse(require("fs").readFileSync(0, "utf8")));

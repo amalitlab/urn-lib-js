@@ -1,4 +1,4 @@
-// Per-row migration gate (spec 021 FR-032). Ported verbatim from hadron-server
+// Per-row migration gate (spec 021 FR-032). Ported verbatim from amalit-server
 // src/lib/urn.ts. NOTE: this is the online-migration dispatch keyed on a DB
 // row's `urnNormalizedAt` — transient by design (removed once every row is
 // normalized) and arguably server-specific; kept here for surface completeness.

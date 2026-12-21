@@ -1,12 +1,12 @@
-// @hadron-memory/urn-lib-js — public API.
+// @amalit/urn-lib-js — public API.
 //
 // Increment 1 (this release): the pure "scheme + registry + normalize + slug"
-// core, ported verbatim (v1 parity) from hadron-server src/lib/urn.ts behind
+// core, ported verbatim (v1 parity) from amalit-server src/lib/urn.ts behind
 // the shared fixture corpus (fixtures/corpus.json). The parse (`parseUrn`),
 // format, and compose surfaces — plus the grammar-v2 flat forms — land in
-// later increments (hadron-server#693/#694), gated by the same corpus.
+// later increments (amalit-server#693/#694), gated by the same corpus.
 
-export { CANONICAL_SCHEME, LEGACY_SCHEME, hasSchemePrefix, normalizeScheme } from './scheme.js';
+export { CANONICAL_SCHEME, PRE_RENAME_SCHEME, LEGACY_SCHEME, hasSchemePrefix, normalizeScheme } from './scheme.js';
 export {
   CORE_TYPES, NODE_TYPES, NODE_ROLES, NODE_PARTS, URN_TYPES, URN_TYPE_SET,
   ROLE_MARKERS, MEMORY_ROLE_MARKERS, TYPE_MARKERS, NODE_URN_TYPES, RESERVED_SLUGS,

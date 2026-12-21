@@ -1,8 +1,8 @@
-// Canonical-form URN parser (spec 021). Ported verbatim from hadron-server
+// Canonical-form URN parser (spec 021). Ported verbatim from amalit-server
 // src/lib/urn.ts. Throws UrnParseError on any acceptance-rule violation.
 
 import { UrnParseError } from './errors.js';
-import { CANONICAL_SCHEME, LEGACY_SCHEME } from './scheme.js';
+import { CANONICAL_SCHEME, LEGACY_SCHEME, PRE_RENAME_SCHEME } from './scheme.js';
 import {
   URN_TYPE_SET, NODE_URN_TYPES, NODE_PARTS, TYPE_MARKERS, ROLE_MARKERS, RESERVED_SLUGS,
   type CanonicalUrnType, type AliasCategory,
@@ -21,8 +21,8 @@ export interface ParsedUrn {
    * spellings of one resource therefore differ:
    *
    * ```
-   * hrn:node:acme.com::specs::cor:urn   → ['acme.com', 'specs', 'cor:urn']
-   * hrn:node:acme.com:specs:cor:urn     → ['acme.com', 'specs', 'cor', 'urn']
+   * ama:node:acme.com::specs::cor:urn   → ['acme.com', 'specs', 'cor:urn']
+   * ama:node:acme.com:specs:cor:urn     → ['acme.com', 'specs', 'cor', 'urn']
    * ```
    *
    * This bites every type whose v1 form permits an internal `:` inside a
@@ -66,7 +66,7 @@ function rewriteSecretUserRoot(segments: string[]): string[] {
  * Secret shape check at parse time. The v1 `::` secret arm is the flat shape only: `<root>::<name>` (two segments).
  * The #679 spelling `<root>::<app|memory>:<slug>::<name>` is REFUSED, never normalized into the App shape
  * (urn-lib-js#40, cor:urn:010:01 r81 Legacy clarification); the App shape lives in the flat v2 grammar
- * (`hrn:secret:<root>:app:<app-slug>:<name>`). The v1 spellings of the flat shape stay accepted.
+ * (`ama:secret:<root>:app:<app-slug>:<name>`). The v1 spellings of the flat shape stay accepted.
  */
 function validateSecretSegments(input: string, segments: string[]): void {
   if (segments.length > 2) {
@@ -223,8 +223,8 @@ function needsCat3(type: CanonicalUrnType, segments: string[]): boolean {
   return installSlot.split(':').length === 1;
 }
 
-const LOC_PREFIX_RE = /^((urn|hrn):)?loc:/i;
-const PREFIX_RE = /^(hrn|urn):([a-z][a-z0-9-]*):(.+)$/;
+const LOC_PREFIX_RE = /^((ama|urn|hrn):)?loc:/i;
+const PREFIX_RE = /^(ama|hrn|urn):([a-z][a-z0-9-]*):(.+)$/;
 const EMBEDDED_LOC_RE = /(^|::)loc:/;
 
 /**
@@ -232,7 +232,7 @@ const EMBEDDED_LOC_RE = /(^|::)loc:/;
  * A v2-emitted URN of one of these types is delegated to `parseUrnV2` and mapped
  * into the `ParsedUrn` shape (`mem` → `memory`, #697 emission flip). v2-ONLY
  * types (`apprun`, `noderev`, `appkey`, …) are absent on purpose — they never
- * existed in the v1 parser surface, so a `hrn:apprun:…` input keeps its v1
+ * existed in the v1 parser surface, so a `ama:apprun:…` input keeps its v1
  * `unknown-type` error rather than silently gaining a partial parse here.
  */
 const V2_TO_V1_TYPE: Readonly<Record<string, CanonicalUrnType>> = {
@@ -246,8 +246,8 @@ const V2_TO_V1_TYPE: Readonly<Record<string, CanonicalUrnType>> = {
  * v2 demoted the v1 node-PART type words — the registry's `NODE_PARTS`, i.e.
  * `data` and `condition` — from standalone types to `#<part>` fragments hanging
  * off the parent node (#696). The demotion changed the SPELLING, not the
- * meaning: v1's `hrn:data:<root>::<mem>::<loc>` and v2's
- * `hrn:node:<root>:<mem>:<loc>#data` name the same resource, and v1's data URN
+ * meaning: v1's `ama:data:<root>::<mem>::<loc>` and v2's
+ * `ama:node:<root>:<mem>:<loc>#data` name the same resource, and v1's data URN
  * carries exactly the parent node's path — only its type word differs. So the
  * fragment maps back onto its v1 type word for `.type` dispatch, precisely as
  * `mem` maps onto `memory` above.
@@ -271,8 +271,8 @@ const V2_FRAGMENT_TO_V1_TYPE: ReadonlyMap<string, CanonicalUrnType> = new Map(
  * resolver canonicalization applies.
  *
  * A FRAGMENTED input maps its fragment onto the fragment's v1 type word (#8):
- * `hrn:node:<root>:<mem>:<loc>#data` parses as `type: 'data'` over the same
- * path, which is exactly the v1 `hrn:data:<root>::<mem>::<loc>` reading. The
+ * `ama:node:<root>:<mem>:<loc>#data` parses as `type: 'data'` over the same
+ * path, which is exactly the v1 `ama:data:<root>::<mem>::<loc>` reading. The
  * fragment stays in `parserCanonical` so the canonical string round-trips.
  */
 function tryParseFlatV2(input: string): ParsedUrn | null {
@@ -297,7 +297,7 @@ function tryParseFlatV2(input: string): ParsedUrn | null {
   // always had for the v1 spelling. A fragment with no v1 type word (none today
   // — `V2_FRAGMENTS` is `{data}`) is declined rather than silently flattened.
   //
-  // A fragment on a v2-ONLY parent (`hrn:apprun:…#data`) never reaches here: its
+  // A fragment on a v2-ONLY parent (`ama:apprun:…#data`) never reaches here: its
   // parent type has no `V2_TO_V1_TYPE` entry, so it keeps its v1 unknown-type
   // error like every other v2-only type.
   let type = mappedType;
@@ -310,7 +310,7 @@ function tryParseFlatV2(input: string): ParsedUrn | null {
   }
 
   const parserRewrites: AliasCategory[] = [];
-  if (input.startsWith(`${LEGACY_SCHEME}:`)) parserRewrites.push('legacy-urn-scheme');
+  if (input.startsWith(`${LEGACY_SCHEME}:`) || input.startsWith(`${PRE_RENAME_SCHEME}:`)) parserRewrites.push('legacy-urn-scheme');
   const pathSegments = [parsed.root, ...parsed.segments];
   return {
     type,
@@ -379,7 +379,7 @@ function parseUrnNoFederation(input: string): ParsedUrn {
  *
  * The discriminator is whether removing the fragment makes the input parse. If
  * it does, the fragment is the whole problem and `fragment-unsupported` names it
- * exactly. If it doesn't — `hrn:worker:…#data`, `hrn:apprun:…#data`, whose type
+ * exactly. If it doesn't — `ama:worker:…#data`, `ama:apprun:…#data`, whose type
  * words have no v1 equivalent at all — then the original error stands, because
  * fixing the fragment alone would NOT make the URN parse and reporting it would
  * send the caller down the wrong path.
@@ -406,7 +406,7 @@ function parseUrnV1(input: string): ParsedUrn {
   if (!prefixMatch) {
     throw new UrnParseError(input, 'malformed-grammar');
   }
-  const legacySchemeUsed = prefixMatch[1] === LEGACY_SCHEME;
+  const legacySchemeUsed = prefixMatch[1] !== CANONICAL_SCHEME;
   const type = prefixMatch[2]!;
   if (!URN_TYPE_SET.has(type)) {
     throw new UrnParseError(input, 'unknown-type');
