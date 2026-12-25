@@ -42,7 +42,7 @@
       "v34 (urn-lib-js#23) pins the colon-free memory slug invariant of cor:urn:010:01 (one colon-free memory slug), with no behaviour change: isValidSlug is false and validateUserSlug throws invalid-charset for the compound-looking slugs `mentor-co:juno` and `mike-personal:plans` (the shape stored by the App-personal-memory mint), and composeUrnV2 refuses them with invalid-charset as a memory slug and as the memory of a node URN. One row records today's answer for the legacy composeNodeUrn, which does not validate the memory half: `acme.com::mentor-co:juno` + `loc` composes `ama:node:acme.com::mentor-co:juno::loc` unchanged. It records the current output and does not endorse it; the library recovers no memory/loc boundary from it. Each new case carries onMain.",
       "v35 (urn-lib-js#12): splitMemoryUrn, the memory accessor. It returns the grammar-normalized parts of a fully-qualified memory URN: memoryUrn (flat, colon-joined), container (the atoms before a role marker; every atom when there is none), marker and value when one of the five registry role markers (priv, app-user, group-mem take a value; system, app-mem take none) is present, and trailing (the atoms after the marker and its value; always present, [] when none). A v1 `::` URN and its flat v2 spelling return the same parts. The marker is the first atom after the root that is one of the five; an atom that is not one is ordinary path and is never refused (cor:urn:010:04: memory URNs are variable-length), so a misspelt marker reads as path, and `anon`, a reserved prefix but not one of the five, is ordinary path too. The boundary gate still applies (throwsQualified). `marker` and `value` are omitted, not null, when absent. Each new case carries onMain as in v27. Fix head (local and blind findings): a `#` fragment is refused (throwsQualified, no parseCause), as parseUrn refuses it (`fragment-unsupported`); a valued marker with nothing after it (`...:priv`) is pinned as a marker with no value; also pinned: a marker word as the second atom of a path that is itself the root (`ama:mem:priv:x`, no marker) and after the root (`mm.org:system:x`, marker system), in value and in trailing position, the `ama:memory:` spelling, and prototype-named atoms. Also: the empty string, a federation suffix (parseCause federation-not-supported) and stacked suffixes (no cause) are refused as the gate refuses them.",
       "v36 (urn-lib-js#74): the boundary gate (assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, splitMemoryUrn) refuses an `ama`, `hrn` or `urn` scheme that is not written in lower case, with no `parseCause`, also with `@<instance>` after it or white space before it. It was judged as a bare path and accepted before (cor:urn:010:02; parseUrn already refuses it). The lower-case spellings and bare paths are unchanged.",
-      "v37 (urn-lib-js#77): follow-ups from #75's review, no behaviour change: the raw U+FEFF input of v36 is written `\\ufeff` (a test fails if the file holds a raw one, so an editor cannot strip it into a plain case); the leading-white-space, mid-word case (`aMA:`, `hRn:`, `uRn:`), mixed-case type word, `::` and `#data` refusals now run through every gate function (assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, splitMemoryUrn), not only splitNodeUrn. Leading white space is anything JavaScript's `\\s` counts: U+FEFF, U+00A0, U+2003 and U+2028 are in the rows, and a port whose white-space class differs (Go's unicode.IsSpace and TrimSpace do not count U+FEFF; RE2 `\\s` is ASCII only) must still refuse them. Each new case carries onMain as in v27."
+      "v37 (urn-lib-js#77): follow-ups from #75's review, no behaviour change: the raw U+FEFF input of v36 is written `\\ufeff` (a test fails if the file holds a raw one, so an editor cannot strip it into a plain case); the leading-white-space, mid-word case (`aMA:`, `hRn:`, `uRn:`), mixed-case type word, `::` and `#data` refusals (the `#data` row for each of the four functions) now run through every gate function (assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, splitMemoryUrn), not only splitNodeUrn. Leading white space is anything JavaScript's `\\s` counts: U+FEFF, U+00A0, U+2003 and U+2028 are in the rows, and a port whose white-space class differs (Go's unicode.IsSpace and TrimSpace do not count U+FEFF; RE2 `\\s` is ASCII only) must still refuse them. Each new case carries onMain as in v27."
     ],
     "source": "amalit-server/src/lib/urn.ts"
   },
@@ -15292,6 +15292,40 @@
       "in": [
         "AMA:node:acme.com:specs:cor:urn#data",
         "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "AMA:edge:acme.com:specs:intro:next#data",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "AMA:mem:acme.com:specs#data",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "AMA:edge:acme.com:specs:intro:next#data"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "AMA:mem:acme.com:specs#data"
       ],
       "throwsQualified": true,
       "onMain": "green"
