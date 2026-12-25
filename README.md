@@ -145,9 +145,36 @@ Both are **self-validating**: they reject an unregistered fragment word and a
 fragment on an edge (only `node`/`apprun` may parent one), so they are never
 more permissive than `parseUrn` for the same input.
 
-**Known gap:** there is no `splitMemoryUrn` yet. v2 leaves `mem` arity
-unconstrained, so `ama:mem:<root>:<a>:<b>:<c>` cannot be split into containers
-vs leaf until the v2 spec pins it (amalit-server#698).
+### Memory role markers: `splitMemoryUrn`
+
+`splitMemoryUrn` is the memory counterpart. v2 leaves `mem` arity unconstrained
+(amalit-server#698), so it does not guess container atoms from a leaf: it reads
+the **five registry role markers** by their prefix atom. The marker is the first
+atom after the root that is `priv`, `app-user`, `group-mem`, `system` or
+`app-mem`. `priv` and `app-user` take an id, `group-mem` takes a slug, `system`
+and `app-mem` take no value. The v1 `::` spelling and the flat v2 spelling return
+the same parts:
+
+```ts
+splitMemoryUrn('ama:mem:mm.org::app1::ag1::app-user:sb');
+splitMemoryUrn('ama:mem:mm.org:app1:ag1:app-user:sb');
+// { memoryUrn: 'mm.org:app1:ag1:app-user:sb', container: ['mm.org', 'app1', 'ag1'],
+//   marker: 'app-user', value: 'sb', trailing: [] }
+
+splitMemoryUrn('ama:mem:mm.org:app1:ag1:system');
+// { memoryUrn: 'mm.org:app1:ag1:system', container: ['mm.org', 'app1', 'ag1'], marker: 'system', trailing: [] }
+```
+
+`marker` and `value` are omitted when absent; `trailing` is the atoms after the
+marker and its value (`[]` when none). An atom that is not one of the five is
+**ordinary path, never an error**, because memory URNs are variable-length
+(cor:urn:010:04): `...:priv:u1:extra` keeps marker `priv` and carries `extra` in
+`trailing`, and `...:newclass:x` has no marker. A misspelt marker therefore reads
+as path, and so does `anon`, which is a reserved prefix but not one of the five.
+A valued marker with nothing after it (`...:ag1:priv`) is still a marker, with no
+`value`; it is not refused. Like the node and edge decomposers it is
+self-validating and throws `UrnNotQualifiedError`, and it refuses any `#`: a
+memory has no fragment, and `parseUrn` refuses one too.
 
 ## Usage
 

@@ -30,9 +30,11 @@ export interface ParsedUrn {
    * `edge`. `org`, `user`, `agent`, `app`, `secret` and `asset` are identical
    * under both grammars.
    *
-   * **Don't index this to get a loc.** Use `splitNodeUrn` / `splitEdgeUrn`,
-   * which normalize across grammars (and report a `#data` fragment separately),
-   * or `parseUrnV2` when you want the v2 root/segments/fragment as fields.
+   * **Don't index this to get a loc or a role marker.** Use `splitNodeUrn` /
+   * `splitEdgeUrn` for a node or edge, which normalize across grammars (and
+   * report a `#data` fragment separately), or `splitMemoryUrn` for a memory and
+   * its role marker (`priv`, `app-user`, `group-mem`, `system`, `app-mem`), or
+   * `parseUrnV2` when you want the v2 root/segments/fragment as fields.
    */
   pathSegments: string[];
   parserCanonical: string;

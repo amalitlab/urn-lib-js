@@ -51,6 +51,7 @@ const FNS: Record<string, (a: string[]) => unknown> = {
   assertFullyQualifiedUrn: (a) => urn.assertFullyQualifiedUrn(a[0]!, a[1] as urn.ExpectedUrnType),
   splitNodeUrn: (a) => urn.splitNodeUrn(a[0]!),
   splitEdgeUrn: (a) => urn.splitEdgeUrn(a[0]!),
+  splitMemoryUrn: (a) => urn.splitMemoryUrn(a[0]!),
   composeInstalledAgentUrn: (a) => urn.composeInstalledAgentUrn(a[0]!, a[1]!),
   parseForRow: (a) => urn.parseFor({ urn: a[0]!, urnNormalizedAt: a[1] === '1' ? new Date(0) : null }),
   parseDisplayUrn: (a) => urn.parseDisplayUrn(a[0]!, a[1] as urn.DisplayUrnType | undefined),
