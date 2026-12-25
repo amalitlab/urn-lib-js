@@ -147,8 +147,9 @@ more permissive than `parseUrn` for the same input.
 
 The boundary gate (`assertFullyQualifiedUrn` and every `split…Urn` decomposer, `splitMemoryUrn` too) refuses a scheme
 that is not written in lower case: any case of `ama:`, `hrn:` or `urn:` other than the lower-case spelling (`AMA:`,
-`Hrn:`, `uRn:`), also after leading white space, with `UrnNotQualifiedError` and no `parseCause`. As `parseUrn` does, it
-never reads one as a bare path.
+`Hrn:`, `uRn:`), with `UrnNotQualifiedError` and no `parseCause`. As `parseUrn` does, it never reads one as a bare path.
+It also refuses, the same way, any input whose first character is not an ASCII letter, an ASCII digit or `@` (the legacy
+`@<handle>` owner): leading white space, an invisible character or punctuation is never read as part of the memory.
 
 ### Memory role markers: `splitMemoryUrn`
 
