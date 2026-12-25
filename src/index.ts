@@ -31,7 +31,7 @@ export {
 export {
   assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, splitMemoryUrn, UrnNotQualifiedError,
 } from './qualify.js';
-export type { ExpectedUrnType, NodeLikeUrnParts, MemoryUrnParts } from './qualify.js';
+export type { ExpectedUrnType, NodeLikeUrnParts, MemoryUrnParts, MemoryRoleMarker } from './qualify.js';
 export { parseFor } from './migrate.js';
 export type { UrnRow } from './migrate.js';
 export { DISPLAY_URN_TYPES, parseDisplayUrn } from './display.js';

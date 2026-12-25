@@ -104,7 +104,7 @@ This affects every type whose v1 form permits an internal `:` inside a segment â
 `memory` (valued role markers like `app-user:<id>`), `node`, and `edge`. `org`,
 `user`, `agent`, `app`, `secret` and `asset` are identical under both grammars.
 
-`splitNodeUrn` / `splitEdgeUrn` (and `splitMemoryUrn` below) normalize across grammars and report a `#data`
+`splitNodeUrn` / `splitEdgeUrn` normalize across grammars and report a `#data`
 fragment separately, so a caller never has to know which grammar it was handed:
 
 ```ts
@@ -168,8 +168,10 @@ marker and its value (`[]` when none). An atom that is not one of the five is
 (cor:urn:010:04): `...:priv:u1:extra` keeps marker `priv` and carries `extra` in
 `trailing`, and `...:newclass:x` has no marker. A misspelt marker therefore reads
 as path, and so does `anon`, which is a reserved prefix but not one of the five.
-Like the node and edge decomposers it is self-validating and throws
-`UrnNotQualifiedError`.
+A valued marker with nothing after it (`...:ag1:priv`) is still a marker, with no
+`value`; it is not refused. Like the node and edge decomposers it is
+self-validating and throws `UrnNotQualifiedError`, and it refuses any `#`: a
+memory has no fragment, and `parseUrn` refuses one too.
 
 ## Usage
 

@@ -295,13 +295,15 @@ const MEMORY_MARKER_TAKES_VALUE: Readonly<Record<string, boolean>> = {
  * The decomposition of a memory URN. Grammar-normalized: the v1 `::` spelling
  * and its flat v2 spelling return the same parts (cor:urn:010:04).
  */
+export type MemoryRoleMarker = 'priv' | 'app-user' | 'group-mem' | 'system' | 'app-mem';
+
 export interface MemoryUrnParts {
   /** The bare memory URN, flat and colon-joined: `<root>:<atom>...`. */
   memoryUrn: string;
   /** The atoms before the role marker; every atom of the path when there is no marker. */
   container: string[];
   /** One of `priv`, `app-user`, `group-mem`, `system`, `app-mem`. Omitted when the path has none. */
-  marker?: string;
+  marker?: MemoryRoleMarker;
   /** The marker's value: the id of `priv` and `app-user`, the slug of `group-mem`. Omitted for `system`, `app-mem` and when there is no marker. */
   value?: string;
   /** The atoms after the marker and its value. `[]` when there are none. */
@@ -310,7 +312,7 @@ export interface MemoryUrnParts {
 
 /**
  * Split a fully-qualified memory URN into its container path, role marker and
- * the marker's value (#12). Self-validating (`assertFullyQualifiedUrn(input, 'memory')`).
+ * the marker's value (#12). Self-validating (`assertFullyQualifiedUrn(input, 'memory')`), and a `#` fragment is refused.
  *
  * v1 spells a valued marker as ONE `::` segment with an internal `:`
  * (`mm.org::app1::ag1::app-user:sb`) and v2 spells every atom separately, so
@@ -318,11 +320,16 @@ export interface MemoryUrnParts {
  * atoms first. The marker is the first atom after the root that is one of the
  * five registry markers (a slug cannot be a marker word, so no container atom
  * is mistaken for one). `priv`, `app-user` and `group-mem` take the next atom
- * as their value; `system` and `app-mem` take none. An atom that is not one of
+ * as their value; `system` and `app-mem` take none. A valued marker with nothing after
+ * it is still a marker, with no `value` (never refused; pinned in the corpus). An atom that is not one of
  * the five is ordinary path, never an error (memory URNs are variable-length,
  * cor:urn:010:04), so a misspelt marker reads as path and `anon` does too.
  */
 export function splitMemoryUrn(input: string): MemoryUrnParts {
+  // A memory has no fragment (only node and apprun parent one) and `#` is outside the atom charset, so `priv:u1#data`
+  // would otherwise ride into the value. `parseUrn` refuses it too (`fragment-unsupported`); refuse it here, as the
+  // node and edge decomposers do for the fragments they do not accept (#13).
+  if (input.includes('#')) throw new UrnNotQualifiedError(input, undefined, 'memory');
   assertFullyQualifiedUrn(input, 'memory');
   const prefixMatch = input.match(QUAL_PREFIX_STRIP_RE);
   const path = prefixMatch ? prefixMatch[1]! : input;
@@ -332,7 +339,7 @@ export function splitMemoryUrn(input: string): MemoryUrnParts {
   const out: MemoryUrnParts = { memoryUrn: atoms.join(':'), container: atoms, trailing: [] };
   if (at === -1) return out;
 
-  const marker = atoms[at]!;
+  const marker = atoms[at]! as MemoryRoleMarker;
   out.container = atoms.slice(0, at);
   out.marker = marker;
   let next = at + 1;
