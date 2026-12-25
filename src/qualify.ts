@@ -128,6 +128,8 @@ function hasQualifiedShape(input: string, expectedType: ExpectedUrnType): boolea
 const QUAL_PREFIX_RE = /^(?:ama|hrn|urn):([a-z][a-z0-9-]*):(.+)$/;
 const QUAL_PREFIX_STRIP_RE = /^(?:ama|hrn|urn):[a-z][a-z0-9-]*:(.+)$/;
 const TRIPLE_COLON_RE = /:{3,}/;
+/** A scheme word in any case, also after leading white space. Only finds a scheme to refuse; it qualifies nothing. */
+const SCHEME_ANY_CASE_RE = /^\s*(?:ama|hrn|urn):/i;
 
 /**
  * Reject inputs intended as URNs that lack the fully-qualified shape for
@@ -136,6 +138,14 @@ const TRIPLE_COLON_RE = /:{3,}/;
  * inputs before invoking this.
  */
 export function assertFullyQualifiedUrn(input: string, expectedType: ExpectedUrnType): void {
+  // A scheme not written in lower case (`AMA:`, `Hrn:`) is refused, never read as a bare path (#74): the shape rules below
+  // would take `AMA:node` for the memory. `ama`, `hrn` and `urn` are reserved roots in any case, so no bare path is lost,
+  // and `parseUrn` refuses these too. It comes before the federation check, so `AMA:…@other.example` is refused for the
+  // scheme, with no `parseCause`. Do not fold this into QUAL_PREFIX_RE with an `i` flag: that would accept them.
+  if (SCHEME_ANY_CASE_RE.test(input) && !hasSchemePrefix(input.trimStart())) {
+    throw new UrnNotQualifiedError(input, undefined, expectedType);
+  }
+
   // `<urn>@<instance>` (#27): the shape check below never looks at the atom
   // charset, so on its own it would pass a federated URN as local (and the
   // decomposers would report `loc@other.example` as the loc). Refuse it here,
