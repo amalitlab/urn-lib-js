@@ -132,6 +132,8 @@ const TRIPLE_COLON_RE = /:{3,}/;
 const FIRST_CHARACTER_RE = /^[A-Za-z0-9@]/;
 /** A scheme word in any case. Only finds a scheme to refuse; it qualifies nothing. */
 const SCHEME_ANY_CASE_RE = /^(?:ama|hrn|urn):/i;
+/** An `@<handle>` owner sigil, bare or after a type prefix, not followed by an ASCII letter or digit (cor:urn:010:01). */
+const BAD_SIGIL_RE = /^(?:(?:ama|hrn|urn):[a-z][a-z0-9-]*:)?@(?![A-Za-z0-9])/;
 
 /**
  * Reject inputs intended as URNs that lack the fully-qualified shape for
@@ -152,6 +154,11 @@ export function assertFullyQualifiedUrn(input: string, expectedType: ExpectedUrn
   if (SCHEME_ANY_CASE_RE.test(input) && !hasSchemePrefix(input)) {
     throw new UrnNotQualifiedError(input, undefined, expectedType);
   }
+
+  // After the `@<handle>` sigil comes an ASCII letter or digit (#81): anything else (an invisible character, white space,
+  // `-`, a second `@`, a non-ASCII letter, or nothing) was read into the memory. Like the rules above it comes before the
+  // federation check, so there is no `parseCause`. The upper case stays accepted: handles are looked up lower-cased.
+  if (BAD_SIGIL_RE.test(input)) throw new UrnNotQualifiedError(input, undefined, expectedType);
 
   // `<urn>@<instance>` (#27): the shape check below never looks at the atom
   // charset, so on its own it would pass a federated URN as local (and the

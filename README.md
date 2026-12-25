@@ -150,6 +150,8 @@ that is not written in lower case: any case of `ama:`, `hrn:` or `urn:` other th
 `Hrn:`, `uRn:`), with `UrnNotQualifiedError` and no `parseCause`. As `parseUrn` does, it never reads one as a bare path.
 It also refuses, the same way, any input whose first character is not an ASCII letter, an ASCII digit or `@` (the legacy
 `@<handle>` owner): leading white space, an invisible character or punctuation is never read as part of the memory.
+After that `@` sigil, bare or after a type prefix (`ama:node:@holger::notes::x`), comes an ASCII letter or digit, in any
+case; anything else after it, or nothing, is refused the same way.
 
 ### Memory role markers: `splitMemoryUrn`
 
