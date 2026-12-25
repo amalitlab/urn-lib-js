@@ -13,6 +13,11 @@ describe('normalizeScheme', () => {
       expect(normalizeScheme(input)).toBe(`ama:${input.slice(input.indexOf(':') + 1)}`);
     }
   });
+  it('rewrites the words to literal expected strings', () => {
+    expect(normalizeScheme('urn:node:acme.com:mem:loc')).toBe('ama:node:acme.com:mem:loc');
+    expect(normalizeScheme('hrn:memory:acme.com::specs')).toBe('ama:memory:acme.com::specs');
+    expect(normalizeScheme('hrn::')).toBe('ama::');
+  });
   it('passes through the canonical scheme, a bare value, and a scheme word that is not leading or not lowercase', () => {
     for (const input of ['ama:node:a.com:m:l', 'node:a.com:m:l', 'x:urn:a', 'HRN:node:a.com:m:l', ' hrn:node:a.com:m:l', 'hrnx:node']) {
       expect(normalizeScheme(input)).toBe(input);

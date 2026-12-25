@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const corpusPath = fileURLToPath(new URL('../fixtures/corpus.json', import.meta.url));
-const { cases } = JSON.parse(readFileSync(corpusPath, 'utf8')) as { cases: { fn: string; in: string[] }[] };
+const { cases } = JSON.parse(readFileSync(corpusPath, 'utf8')) as { cases: { fn: string; in: unknown[] }[] };
 
 describe('the shared corpus', () => {
   it('has no two cases with the same function and arguments', () => {
