@@ -43,7 +43,7 @@
       "v35 (urn-lib-js#12): splitMemoryUrn, the memory accessor. It returns the grammar-normalized parts of a fully-qualified memory URN: memoryUrn (flat, colon-joined), container (the atoms before a role marker; every atom when there is none), marker and value when one of the five registry role markers (priv, app-user, group-mem take a value; system, app-mem take none) is present, and trailing (the atoms after the marker and its value; always present, [] when none). A v1 `::` URN and its flat v2 spelling return the same parts. The marker is the first atom after the root that is one of the five; an atom that is not one is ordinary path and is never refused (cor:urn:010:04: memory URNs are variable-length), so a misspelt marker reads as path, and `anon`, a reserved prefix but not one of the five, is ordinary path too. The boundary gate still applies (throwsQualified). `marker` and `value` are omitted, not null, when absent. Each new case carries onMain as in v27. Fix head (local and blind findings): a `#` fragment is refused (throwsQualified, no parseCause), as parseUrn refuses it (`fragment-unsupported`); a valued marker with nothing after it (`...:priv`) is pinned as a marker with no value; also pinned: a marker word as the second atom of a path that is itself the root (`ama:mem:priv:x`, no marker) and after the root (`mm.org:system:x`, marker system), in value and in trailing position, the `ama:memory:` spelling, and prototype-named atoms. Also: the empty string, a federation suffix (parseCause federation-not-supported) and stacked suffixes (no cause) are refused as the gate refuses them.",
       "v36 (urn-lib-js#74): the boundary gate (assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, splitMemoryUrn) refuses an `ama`, `hrn` or `urn` scheme that is not written in lower case, with no `parseCause`, also with `@<instance>` after it or white space before it. It was judged as a bare path and accepted before (cor:urn:010:02; parseUrn already refuses it). The lower-case spellings and bare paths are unchanged.",
       "v37 (urn-lib-js#77): follow-ups from #75's review, no behaviour change: the raw U+FEFF input of v36 is written `\\ufeff` (a test fails if the file holds a raw one, so an editor cannot strip it into a plain case); the leading-white-space, mid-word case (`aMA:`, `hRn:`, `uRn:`), mixed-case type word, `::` and `#data` refusals (the `#data` row for each of the four functions) now run through every gate function (assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, splitMemoryUrn), not only splitNodeUrn. Leading white space is anything JavaScript's `\\s` counts: U+FEFF, U+00A0, U+2003 and U+2028 are in the rows, and a port whose white-space class differs (Go's unicode.IsSpace and TrimSpace do not count U+FEFF; RE2 `\\s` is ASCII only) must still refuse them. Each new case carries onMain as in v27.",
-      "v38 (urn-lib-js#76): the boundary gate (assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, splitMemoryUrn) refuses any input, prefixed or bare, whose first character is not an ASCII letter, an ASCII digit or `@` (the legacy `@<handle>` owner), with no `parseCause`, before the federation check (cor:urn:010:01). Leading white space or an invisible character was read into the memory. It is a first-character test, not a white-space list, so a port needs no Unicode class for it. Trailing and inner white space are unchanged. Each new case carries onMain as in v27."
+      "v38 (urn-lib-js#76): the boundary gate (assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, splitMemoryUrn) refuses any input, prefixed or bare, whose first character is not an ASCII letter, an ASCII digit or `@` (the legacy `@<handle>` owner), with no `parseCause`, before the federation check (cor:urn:010:01). Leading white space or an invisible character was read into the memory. It is a first-character test, not a white-space list, so a port needs no Unicode class for it. Trailing and inner white space are unchanged. Rows with `@<instance>` after such an input pin that this test comes before the federation check. Each new case carries onMain as in v27."
     ],
     "source": "amalit-server/src/lib/urn.ts"
   },
@@ -17313,6 +17313,390 @@
         "loc": "cor:urn"
       },
       "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        " ama:org:acme.com@other.example",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        " acme.com@other.example",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        " ama:mem:acme.com:specs@other.example",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        " acme.com:specs@other.example",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        " ama:agent:acme.com:coder@other.example",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        " acme.com:coder@other.example",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        " ama:app:acme.com:dev@other.example",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        " acme.com:dev@other.example",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        " ama:node:acme.com:specs:cor:urn@other.example",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        " acme.com:specs:cor:urn@other.example",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        " ama:edge:acme.com:specs:intro:next@other.example",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        " acme.com:specs:intro:next@other.example",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        " ama:user:holger@other.example",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        " holger@other.example",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        " ama:secret:acme.com:stripe-key@other.example",
+        "secret"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        " acme.com:stripe-key@other.example",
+        "secret"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        " ama:node:acme.com:specs:cor:urn@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        " acme.com:specs:cor:urn@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        " ama:edge:acme.com:specs:intro:next@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        " acme.com:specs:intro:next@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        " ama:mem:acme.com:specs@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        " acme.com:specs@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "\u200bama:org:acme.com@other.example",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "\u200bacme.com@other.example",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "\u200bama:mem:acme.com:specs@other.example",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "\u200bacme.com:specs@other.example",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "\u200bama:agent:acme.com:coder@other.example",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "\u200bacme.com:coder@other.example",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "\u200bama:app:acme.com:dev@other.example",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "\u200bacme.com:dev@other.example",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "\u200bama:node:acme.com:specs:cor:urn@other.example",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "\u200bacme.com:specs:cor:urn@other.example",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "\u200bama:edge:acme.com:specs:intro:next@other.example",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "\u200bacme.com:specs:intro:next@other.example",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "\u200bama:user:holger@other.example",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "\u200bholger@other.example",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "\u200bama:secret:acme.com:stripe-key@other.example",
+        "secret"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "\u200bacme.com:stripe-key@other.example",
+        "secret"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "\u200bama:node:acme.com:specs:cor:urn@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "\u200bacme.com:specs:cor:urn@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "\u200bama:edge:acme.com:specs:intro:next@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "\u200bacme.com:specs:intro:next@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\u200bama:mem:acme.com:specs@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\u200bacme.com:specs@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
     }
   ]
 }
