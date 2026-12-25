@@ -141,6 +141,9 @@ splitNodeUrn('ama:node:mm.org::coding-app::coding-agent::app-mem::a:b');
 // { memoryUrn: 'mm.org:coding-app:coding-agent:app-mem', loc: 'a:b' }
 ```
 
+The boundary gate (`assertFullyQualifiedUrn` and the `split…Urn` decomposers) refuses a scheme that is not written in
+lower case (`AMA:`, `Hrn:`), as `parseUrn` does; it never reads one as a bare path.
+
 Both are **self-validating**: they reject an unregistered fragment word and a
 fragment on an edge (only `node`/`apprun` may parent one), so they are never
 more permissive than `parseUrn` for the same input.
