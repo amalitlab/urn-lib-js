@@ -310,6 +310,9 @@ function tryParseFlatV2(input: string): ParsedUrn | null {
   }
 
   const parserRewrites: AliasCategory[] = [];
+  // `legacy-urn-scheme` also marks `hrn:` input, on purpose: the name is historical (it began with `urn:`), but the contract with
+  // consumers is "the scheme was rewritten to the canonical one", whichever pre-rename or legacy word the input carried. urn-lib-go
+  // records the same tag for both words.
   if (input.startsWith(`${LEGACY_SCHEME}:`) || input.startsWith(`${PRE_RENAME_SCHEME}:`)) parserRewrites.push('legacy-urn-scheme');
   const pathSegments = [parsed.root, ...parsed.segments];
   return {
@@ -432,6 +435,9 @@ function parseUrnV1(input: string): ParsedUrn {
   }
 
   const parserRewrites: AliasCategory[] = [];
+  // `legacy-urn-scheme` also marks `hrn:` input, on purpose: the name is historical (it began with `urn:`), but the contract with
+  // consumers is "the scheme was rewritten to the canonical one", whichever pre-rename or legacy word the input carried. urn-lib-go
+  // records the same tag for both words.
   if (legacySchemeUsed) parserRewrites.push('legacy-urn-scheme');
 
   const { segments: cat4Segments, fired: cat4Fired } = stripTypeMarkers(workSegments, type);

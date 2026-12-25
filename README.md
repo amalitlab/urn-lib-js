@@ -12,8 +12,11 @@ amalit-server / portal / docs / cli (amalit-server#239, #693).
 
 New URNs are always emitted with the `ama:` scheme. For input, `ama:`, the
 pre-rename `hrn:` (Hadron Resource Name) and the legacy `urn:` are all accepted
-forever and normalize to `ama:`. `ama`, `hrn` and `urn` are reserved root words (an org or user
-already named `ama` or `hrn` is refused from this release on; check before adopting).
+forever and normalize to `ama:`. `ama`, `hrn` and `urn` are reserved root words (`hrn` and `urn`
+already were; `ama` joins them). An existing org or handle named `ama` stays readable but cannot be
+created or renamed: parsing is lenient, creating is strict. Check before adopting. Refusal messages
+name the canonical `ama:` spelling (for example `ama:mem:`); `hrn:` and `urn:` are accepted but are
+not what a message tells a caller to write.
 
 `isFlatV2` and `isParserCanonical` answer true only for the canonical `ama:` spelling, so
 an `hrn:` or `urn:` input is false by design (it parses, but it does not round-trip).
@@ -250,7 +253,7 @@ the typed composer and the display badge.
 
 `validateOrgSlug` admits dotted and undotted organization names. Both it and
 `validateUserHandle` reject 32-hex/cuid-shaped roots (`root-id-shaped`) and the
-reserved root words `ama`/`urn` (`reserved-word-slug`). New handles remain
+reserved root words `ama`, `hrn` and `urn` (`reserved-word-slug`; only `ama` is newly reserved). New handles remain
 dot-free. Bare-name, lowercase, charset and length checks remain in place.
 
 This is create/rename policy. Generic slug validation, URN parsing and

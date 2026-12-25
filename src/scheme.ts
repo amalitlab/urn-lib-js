@@ -13,6 +13,7 @@ export const PRE_RENAME_SCHEME = 'hrn';
 export const LEGACY_SCHEME = 'urn';
 
 const SCHEME_PREFIX_RE = /^(?:ama|hrn|urn):/;
+const LEGACY_SCHEME_RE = /^(?:urn|hrn):/;
 
 /** True when the input leads with a scheme prefix (`ama:`, `hrn:` or legacy `urn:`). */
 export function hasSchemePrefix(input: string): boolean {
@@ -24,5 +25,7 @@ export function hasSchemePrefix(input: string): boolean {
  * scheme prefix (bare URNs) and already-canonical inputs pass through.
  */
 export function normalizeScheme(input: string): string {
-  return input.startsWith('urn:') || input.startsWith('hrn:') ? `${CANONICAL_SCHEME}:${input.slice(LEGACY_SCHEME.length + 1)}` : input;
+  // Replace the leading scheme word with a regex, not by slicing off a word's length: the result then does not depend on how long
+  // the pre-rename or legacy word is.
+  return input.replace(LEGACY_SCHEME_RE, `${CANONICAL_SCHEME}:`);
 }
