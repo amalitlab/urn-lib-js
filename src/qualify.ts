@@ -128,8 +128,10 @@ function hasQualifiedShape(input: string, expectedType: ExpectedUrnType): boolea
 const QUAL_PREFIX_RE = /^(?:ama|hrn|urn):([a-z][a-z0-9-]*):(.+)$/;
 const QUAL_PREFIX_STRIP_RE = /^(?:ama|hrn|urn):[a-z][a-z0-9-]*:(.+)$/;
 const TRIPLE_COLON_RE = /:{3,}/;
-/** A scheme word in any case, also after leading white space. Only finds a scheme to refuse; it qualifies nothing. */
-const SCHEME_ANY_CASE_RE = /^\s*(?:ama|hrn|urn):/i;
+/** What a scheme, a root or the legacy `@<handle>` owner may start with (cor:urn:010:01). */
+const FIRST_CHARACTER_RE = /^[A-Za-z0-9@]/;
+/** A scheme word in any case. Only finds a scheme to refuse; it qualifies nothing. */
+const SCHEME_ANY_CASE_RE = /^(?:ama|hrn|urn):/i;
 
 /**
  * Reject inputs intended as URNs that lack the fully-qualified shape for
@@ -138,11 +140,16 @@ const SCHEME_ANY_CASE_RE = /^\s*(?:ama|hrn|urn):/i;
  * inputs before invoking this.
  */
 export function assertFullyQualifiedUrn(input: string, expectedType: ExpectedUrnType): void {
+  // Anything else in front (white space, an invisible character, punctuation) is refused, never read as part of the memory
+  // (#76). A test of the first character, not a white-space list: a list misses characters and differs between languages.
+  // Like the scheme rule below it comes before the federation check, so there is no `parseCause`.
+  if (!FIRST_CHARACTER_RE.test(input)) throw new UrnNotQualifiedError(input, undefined, expectedType);
+
   // A scheme not written in lower case (`AMA:`, `Hrn:`) is refused, never read as a bare path (#74): the shape rules below
   // would take `AMA:node` for the memory. `ama`, `hrn` and `urn` are reserved roots in any case, so no bare path is lost,
   // and `parseUrn` refuses these too. It comes before the federation check, so `AMA:…@other.example` is refused for the
   // scheme, with no `parseCause`. Do not fold this into QUAL_PREFIX_RE with an `i` flag: that would accept them.
-  if (SCHEME_ANY_CASE_RE.test(input) && !hasSchemePrefix(input.trimStart())) {
+  if (SCHEME_ANY_CASE_RE.test(input) && !hasSchemePrefix(input)) {
     throw new UrnNotQualifiedError(input, undefined, expectedType);
   }
 
