@@ -133,6 +133,18 @@ describe('conformance corpus (v1 parity)', () => {
   }
 });
 
+// Not a corpus case: an invisible input is written as an escape (\ufeff), so an editor that strips or normalizes the
+// character cannot turn its case into a plain one (urn-lib-js#77). The file holds none of them raw.
+describe('corpus file escapes invisible characters (issue #77)', () => {
+  it('holds no raw U+FEFF, U+00A0, U+2003 or U+2028', () => {
+    const text = readFileSync(corpusPath, 'utf8');
+    for (const ch of ['\uFEFF', '\u00A0', '\u2003', '\u2028']) {
+      const code = `U+${ch.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')}`;
+      expect(text.includes(ch), `${code} is written raw in the corpus; write it as an escape`).toBe(false);
+    }
+  });
+});
+
 // Not a corpus case: the docstring is prose, not a cross-language contract (the
 // Go twin's wording is free). The one-line assertion is issue #30's acceptance:
 // composeAgentTaskUrnV2's doc must name the Decided handle leaf, because the
