@@ -39,7 +39,7 @@
       "v31 refuses stacked suffixes at the boundary gate (cor:urn:010:01 allows one `@<instance>`): assertFullyQualifiedUrn, and so splitNodeUrn and splitEdgeUrn, refuses an input whose text before the last hostname suffix itself ends in a hostname suffix, for any number of suffixes, and with NO parseCause (it is not the federation refusal). The `@<handle>` owner sigil in root position is not a suffix. parseUrn and parseUrnV2 keep the input's original refusal. This supersedes the v30 sentence that an even number of trailing hostname suffixes is accepted. Each new case carries onMain as in v27.",
       "v32 (urn-lib-js#66): the validateUrnType refusal names a type by the prefix a caller writes, on the expected and the received side: a memory is ama:mem: (the parsed type stays `memory`; ama:mem: and ama:memory: inputs report the same), a loc is loc: (no ama:loc: URN exists). Two earlier cases change their out to match; the new cases pin a received memory in both input spellings (the v1 one with its :: form) and an expected loc. Each new case carries onMain.",
       "v33 renames the canonical scheme from hrn: to ama: (Hadron-to-Amalit rename, Holger 2026-12-20): every emission composes ama:; ama:, the pre-rename hrn: and the legacy urn: are all accepted on input and normalize to ama: (hrn: and urn: both record the legacy-urn-scheme rewrite). Every pre-existing case is rewritten hrn: -> ama: in input and output; new cases mirror each legacy urn: input with hrn:. Reserved roots gain ama and hrn.",
-      "v34 (urn-lib-js#12): splitMemoryUrn, the memory accessor. It returns the grammar-normalized parts of a fully-qualified memory URN: memoryUrn (flat, colon-joined), container (the atoms before a role marker; every atom when there is none), marker and value when one of the five registry role markers (priv, app-user, group-mem take a value; system, app-mem take none) is present, and trailing (the atoms after the marker and its value; always present, [] when none). A v1 `::` URN and its flat v2 spelling return the same parts. The marker is the first atom after the root that is one of the five; an atom that is not one is ordinary path and is never refused (cor:urn:010:04: memory URNs are variable-length), so a misspelt marker reads as path, and `anon`, a reserved prefix but not one of the five, is ordinary path too. The boundary gate still applies (throwsQualified). `marker` and `value` are omitted, not null, when absent. Each new case carries onMain as in v27. Fix head (local and blind findings): a `#` fragment is refused (throwsQualified, no parseCause), as parseUrn refuses it (`fragment-unsupported`); a valued marker with nothing after it (`...:priv`) is pinned as a marker with no value; also pinned: a marker word as the root, in value and in trailing position, the `ama:memory:` spelling, and prototype-named atoms."
+      "v34 (urn-lib-js#12): splitMemoryUrn, the memory accessor. It returns the grammar-normalized parts of a fully-qualified memory URN: memoryUrn (flat, colon-joined), container (the atoms before a role marker; every atom when there is none), marker and value when one of the five registry role markers (priv, app-user, group-mem take a value; system, app-mem take none) is present, and trailing (the atoms after the marker and its value; always present, [] when none). A v1 `::` URN and its flat v2 spelling return the same parts. The marker is the first atom after the root that is one of the five; an atom that is not one is ordinary path and is never refused (cor:urn:010:04: memory URNs are variable-length), so a misspelt marker reads as path, and `anon`, a reserved prefix but not one of the five, is ordinary path too. The boundary gate still applies (throwsQualified). `marker` and `value` are omitted, not null, when absent. Each new case carries onMain as in v27. Fix head (local and blind findings): a `#` fragment is refused (throwsQualified, no parseCause), as parseUrn refuses it (`fragment-unsupported`); a valued marker with nothing after it (`...:priv`) is pinned as a marker with no value; also pinned: a marker word as the second atom of a path that is itself the root (`ama:mem:priv:x`, no marker) and after the root (`mm.org:system:x`, marker system), in value and in trailing position, the `ama:memory:` spelling, and prototype-named atoms. Also: the empty string, a federation suffix (parseCause federation-not-supported) and stacked suffixes (no cause) are refused as the gate refuses them."
     ],
     "source": "amalit-server/src/lib/urn.ts"
   },
@@ -13941,6 +13941,77 @@
       "fn": "splitMemoryUrn",
       "in": [
         "ama:mem:mm.org::app1::ag1::priv:u1#data"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:system:x"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:system:x",
+        "container": [
+          "mm.org"
+        ],
+        "marker": "system",
+        "trailing": [
+          "x"
+        ]
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:priv:u1:system:y"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:priv:u1:system:y",
+        "container": [
+          "mm.org",
+          "app1"
+        ],
+        "marker": "priv",
+        "value": "u1",
+        "trailing": [
+          "system",
+          "y"
+        ]
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        ""
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1@other.example"
+      ],
+      "throwsQualified": true,
+      "parseCause": "federation-not-supported",
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:priv:u1@other.example"
+      ],
+      "throwsQualified": true,
+      "parseCause": "federation-not-supported",
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1@a.example@b.example"
       ],
       "throwsQualified": true,
       "onMain": "red"

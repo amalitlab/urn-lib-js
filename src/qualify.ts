@@ -287,7 +287,7 @@ export function splitEdgeUrn(input: string): NodeLikeUrnParts {
 }
 
 /** The five registry role markers the memory accessor reads, and whether each takes a value (#12). */
-const MEMORY_MARKER_TAKES_VALUE: Readonly<Record<string, boolean>> = {
+const MEMORY_MARKER_TAKES_VALUE: Readonly<Record<MemoryRoleMarker, boolean>> = {
   priv: true, 'app-user': true, 'group-mem': true, system: false, 'app-mem': false,
 };
 
@@ -327,8 +327,8 @@ export interface MemoryUrnParts {
  */
 export function splitMemoryUrn(input: string): MemoryUrnParts {
   // A memory has no fragment (only node and apprun parent one) and `#` is outside the atom charset, so `priv:u1#data`
-  // would otherwise ride into the value. `parseUrn` refuses it too (`fragment-unsupported`); refuse it here, as the
-  // node and edge decomposers do for the fragments they do not accept (#13).
+  // would otherwise ride into the value. `parseUrn` refuses it too (`fragment-unsupported`). The refusal here is the
+  // qualification error with NO `parseCause`, the same as the node and edge decomposers give a fragment they do not accept (#13).
   if (input.includes('#')) throw new UrnNotQualifiedError(input, undefined, 'memory');
   assertFullyQualifiedUrn(input, 'memory');
   const prefixMatch = input.match(QUAL_PREFIX_STRIP_RE);
