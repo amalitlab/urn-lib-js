@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "corpusVersion": 33,
+    "corpusVersion": 34,
     "grammar": "v1-parity",
     "note": [
       "Language-agnostic conformance corpus. Every urn-lib implementation (js, go, ...) MUST run these. Each case: {fn, in:[args], out?:value, throws?:reasonCode}. `out` present = expected return; `throws` present = expected UrnParseError.reason; neither = void call that must not throw. `throwsAny: true` = the call must throw, with the reason deliberately UNPINNED (any error satisfies it; use `throws` when the reason matters). `offendingSegment` = with `throws`, the parse error exposes the offending part of the input, and it equals the value. `throwsQualified: true` = the call must throw the qualification error (not a parse error). `parseCause` = with `throwsQualified`: the qualification error exposes the underlying parse error, and that error's reason code equals the value; when a `throwsQualified` case states no `parseCause`, the qualification error carries no underlying parse error. `onMain` = documentation only, on cases added from v27 on: \"green\" if the case passed on main when it was added, \"red\" if it did not; the expectation itself is the contract. This is the CONTRACT; ported from amalit-server src/lib/urn.ts. Grammar-v2 cases (flat forms, apprun, #data) are present from v4/v5 onward (see below).",
@@ -38,7 +38,8 @@
       "v30 closes a hole in the v28 boundary gate (urn-lib-js#60 / urn-lib-go#41, cor:urn:010:01, cor:urn:010:02): the gate asked only parseUrn about the text before the last `@`, so a reference parseUrn refuses but the gate's own shape check accepts (a two-atom ama:memory or @<handle> ama:mem form, a bare @<handle> or user:<handle>:: owner form) passed as local with the suffix inside its last segment. The gate now ALSO refuses with federation-not-supported when it would itself accept the text before the last `@` for the expected type and the suffix is a dotted hostname; splitNodeUrn and splitEdgeUrn inherit this. parseUrn and parseUrnV2 do not change, a suffix that is not a hostname keeps its answer, and the acme.com::specs@other.example row pins the v1 memory form that was already refused. This supersedes the v28 sentence that only parseUrn's federation verdict counts at the gate. With stacked suffixes the rule applies to the last split, so an even number of trailing hostname suffixes is still accepted as before. Each new case carries onMain as in v27.",
       "v31 refuses stacked suffixes at the boundary gate (cor:urn:010:01 allows one `@<instance>`): assertFullyQualifiedUrn, and so splitNodeUrn and splitEdgeUrn, refuses an input whose text before the last hostname suffix itself ends in a hostname suffix, for any number of suffixes, and with NO parseCause (it is not the federation refusal). The `@<handle>` owner sigil in root position is not a suffix. parseUrn and parseUrnV2 keep the input's original refusal. This supersedes the v30 sentence that an even number of trailing hostname suffixes is accepted. Each new case carries onMain as in v27.",
       "v32 (urn-lib-js#66): the validateUrnType refusal names a type by the prefix a caller writes, on the expected and the received side: a memory is ama:mem: (the parsed type stays `memory`; ama:mem: and ama:memory: inputs report the same), a loc is loc: (no ama:loc: URN exists). Two earlier cases change their out to match; the new cases pin a received memory in both input spellings (the v1 one with its :: form) and an expected loc. Each new case carries onMain.",
-      "v33 renames the canonical scheme from hrn: to ama: (Hadron-to-Amalit rename, Holger 2026-12-20): every emission composes ama:; ama:, the pre-rename hrn: and the legacy urn: are all accepted on input and normalize to ama: (hrn: and urn: both record the legacy-urn-scheme rewrite). Every pre-existing case is rewritten hrn: -> ama: in input and output; new cases mirror each legacy urn: input with hrn:. Reserved roots gain ama and hrn."
+      "v33 renames the canonical scheme from hrn: to ama: (Hadron-to-Amalit rename, Holger 2026-12-20): every emission composes ama:; ama:, the pre-rename hrn: and the legacy urn: are all accepted on input and normalize to ama: (hrn: and urn: both record the legacy-urn-scheme rewrite). Every pre-existing case is rewritten hrn: -> ama: in input and output; new cases mirror each legacy urn: input with hrn:. Reserved roots gain ama and hrn.",
+      "v34 (urn-lib-js#12): splitMemoryUrn, the memory accessor. It returns the grammar-normalized parts of a fully-qualified memory URN: memoryUrn (flat, colon-joined), container (the atoms before a role marker; every atom when there is none), marker and value when one of the five registry role markers (priv, app-user, group-mem take a value; system, app-mem take none) is present, and trailing (the atoms after the marker and its value; always present, [] when none). A v1 `::` URN and its flat v2 spelling return the same parts. The marker is the first atom after the root that is one of the five; an atom that is not one is ordinary path and is never refused (cor:urn:010:04: memory URNs are variable-length), so a misspelt marker reads as path, and `anon`, a reserved prefix but not one of the five, is ordinary path too. The boundary gate still applies (throwsQualified). `marker` and `value` are omitted, not null, when absent. Each new case carries onMain as in v27."
     ],
     "source": "amalit-server/src/lib/urn.ts"
   },
@@ -13300,6 +13301,395 @@
       ],
       "throws": "reserved-word-slug",
       "offendingSegment": "AMA"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org::app1::ag1::priv:u1"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:priv:u1",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "priv",
+        "value": "u1",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:priv:u1"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:priv:u1",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "priv",
+        "value": "u1",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org::app1::ag1::app-user:sb"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:app-user:sb",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "app-user",
+        "value": "sb",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:app-user:sb"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:app-user:sb",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "app-user",
+        "value": "sb",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org::app1::ag1::group-mem:team-a"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:group-mem:team-a",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "group-mem",
+        "value": "team-a",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:group-mem:team-a"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:group-mem:team-a",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "group-mem",
+        "value": "team-a",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org::app1::ag1::system"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:system",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "system",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:system"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:system",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "system",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org::app1::ag1::app-mem"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:app-mem",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "app-mem",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:app-mem"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:app-mem",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "app-mem",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "hrn:mem:mm.org::app1::ag1::priv:u1"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:priv:u1",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "priv",
+        "value": "u1",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "urn:mem:mm.org:app1:ag1:priv:u1"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:priv:u1",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "priv",
+        "value": "u1",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "mm.org::app1::ag1::app-user:sb"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:app-user:sb",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "app-user",
+        "value": "sb",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1",
+        "container": [
+          "mm.org",
+          "app1"
+        ],
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org::app1"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1",
+        "container": [
+          "mm.org",
+          "app1"
+        ],
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org::app1::ag1::priv:u1:extra"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:priv:u1:extra",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "priv",
+        "value": "u1",
+        "trailing": [
+          "extra"
+        ]
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:priv:u1:extra"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:priv:u1:extra",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "priv",
+        "value": "u1",
+        "trailing": [
+          "extra"
+        ]
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:newclass:x"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:newclass:x",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1",
+          "newclass",
+          "x"
+        ],
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org::app1::ag1::newclass:x"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:newclass:x",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1",
+          "newclass",
+          "x"
+        ],
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:system:extra"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:system:extra",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "system",
+        "trailing": [
+          "extra"
+        ]
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:anon:x"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:anon:x",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1",
+          "anon",
+          "x"
+        ],
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "mm.org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:node:mm.org:app1:loc"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
     }
   ]
 }
