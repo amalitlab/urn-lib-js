@@ -29,9 +29,9 @@ export {
   formatCanonicalUrn, composeNodeUrn, composeEdgeUrn, composeInstalledAgentUrn,
 } from './compose.js';
 export {
-  assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, UrnNotQualifiedError,
+  assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, splitMemoryUrn, UrnNotQualifiedError,
 } from './qualify.js';
-export type { ExpectedUrnType, NodeLikeUrnParts } from './qualify.js';
+export type { ExpectedUrnType, NodeLikeUrnParts, MemoryUrnParts } from './qualify.js';
 export { parseFor } from './migrate.js';
 export type { UrnRow } from './migrate.js';
 export { DISPLAY_URN_TYPES, parseDisplayUrn } from './display.js';
