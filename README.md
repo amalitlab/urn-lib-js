@@ -153,7 +153,7 @@ It also refuses, the same way, any input whose first character is not an ASCII l
 After that `@` sigil, bare or after a type prefix (`ama:node:@holger::notes::x`), comes an ASCII letter or digit, in any
 case; anything else after it, or nothing, is refused the same way.
 It also refuses, the same way, an input whose **last character** is white space (`ama:node:acme.com:specs:foo `, and the
-bare form): a space, a tab, a newline, U+0085, U+00A0, U+FEFF and the other characters of `TRAILING_WHITE_SPACE_RE`,
+bare form), **for every expected type**: node, edge and memory, and org, user, agent, app and secret too: a space, a tab, a newline, U+0085, U+00A0, U+FEFF and the other characters of `TRAILING_WHITE_SPACE_RE`,
 which is written out in `src/qualify.ts`, not `\s` (JavaScript's `\s` misses U+0085 and Go's is ASCII only). Only the
 last character of the input is judged: white space before a `#data` fragment or before an `@<instance>` is not trailing,
 white space inside the URN is unchanged, and a trailing U+200B (or `-`, or `.`) stays accepted.

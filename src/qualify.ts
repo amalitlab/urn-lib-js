@@ -144,7 +144,8 @@ const BAD_SIGIL_RE = /^(?:(?:ama|hrn|urn):[a-z][a-z0-9-]*:)?@(?![A-Za-z0-9])/;
 const TRAILING_WHITE_SPACE_RE = /[\t\n\u000B\f\r \u0085\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]$/;
 
 /**
- * Refuse `input` when its last character is white space: no `parseCause`, and before the federation check. It judges the
+ * Refuse `input` when its last character is white space: no `parseCause`, and before the federation check. It applies to
+ * every expected type, not only node, edge and memory (the change manager's ruling on #84). It judges the
  * input AS GIVEN. `foo #data` is not trailing (the decomposers strip the fragment and name the text before it `foo `), and
  * neither is white space before an `@<instance>`.
  */
