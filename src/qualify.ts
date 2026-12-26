@@ -134,6 +134,23 @@ const FIRST_CHARACTER_RE = /^[A-Za-z0-9@]/;
 const SCHEME_ANY_CASE_RE = /^(?:ama|hrn|urn):/i;
 /** An `@<handle>` owner sigil, bare or after a type prefix, not followed by an ASCII letter or digit (cor:urn:010:01). */
 const BAD_SIGIL_RE = /^(?:(?:ama|hrn|urn):[a-z][a-z0-9-]*:)?@(?![A-Za-z0-9])/;
+/**
+ * A white space character at the very end of the input (#80). The list is written out, not `\s`: JavaScript's `\s` misses
+ * U+0085 and Go's is ASCII only, so a shorthand would make the two libraries differ. It names the characters the census
+ * counted (tab, newline, U+000B, form feed, carriage return, space, U+0085, U+00A0, U+1680, U+2000 to U+200A, U+2028,
+ * U+2029, U+202F, U+205F, U+3000, U+FEFF). It is NOT "must end in a letter or digit": stored locs can end in other
+ * characters, and a trailing U+200B stays accepted. Without the `m` flag `$` is the end of the input, never a line end.
+ */
+const TRAILING_WHITE_SPACE_RE = /[\t\n\u000B\f\r \u0085\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]$/;
+
+/**
+ * Refuse `input` when its last character is white space: no `parseCause`, and before the federation check. It judges the
+ * input AS GIVEN. `foo #data` is not trailing (the decomposers strip the fragment and name the text before it `foo `), and
+ * neither is white space before an `@<instance>`.
+ */
+function refuseTrailingWhiteSpace(input: string, expectedType: ExpectedUrnType): void {
+  if (TRAILING_WHITE_SPACE_RE.test(input)) throw new UrnNotQualifiedError(input, undefined, expectedType);
+}
 
 /**
  * Reject inputs intended as URNs that lack the fully-qualified shape for
@@ -142,6 +159,15 @@ const BAD_SIGIL_RE = /^(?:(?:ama|hrn|urn):[a-z][a-z0-9-]*:)?@(?![A-Za-z0-9])/;
  * inputs before invoking this.
  */
 export function assertFullyQualifiedUrn(input: string, expectedType: ExpectedUrnType): void {
+  refuseTrailingWhiteSpace(input, expectedType);
+  assertQualifiedBeforeEnd(input, expectedType);
+}
+
+/**
+ * Every rule of `assertFullyQualifiedUrn` except the end-of-input one. The decomposers call it on the text before a
+ * `#<fragment>`, whose last character is not the end of the input they were given (#80).
+ */
+function assertQualifiedBeforeEnd(input: string, expectedType: ExpectedUrnType): void {
   // Anything else in front (white space, an invisible character, punctuation) is refused, never read as part of the memory
   // (#76). A test of the first character, not a white-space list: a list misses characters and differs between languages.
   // Like the scheme rule below it comes before the federation check, so there is no `parseCause`.
@@ -258,7 +284,9 @@ function splitNodeLikeUrn(input: string, expectedType: 'node' | 'edge'): NodeLik
     }
   }
 
-  assertFullyQualifiedUrn(urn, expectedType);
+  // The end of the input as given, not of the text before a `#<fragment>` (#80): `foo #data` is not trailing white space.
+  refuseTrailingWhiteSpace(input, expectedType);
+  assertQualifiedBeforeEnd(urn, expectedType);
 
   const prefixMatch = urn.match(QUAL_PREFIX_STRIP_RE);
   const path = prefixMatch ? prefixMatch[1]! : urn;
