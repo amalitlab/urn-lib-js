@@ -158,6 +158,15 @@ which is written out in `src/qualify.ts`, not `\s` (JavaScript's `\s` misses U+0
 last character of the input is judged: white space before a `#data` fragment or before an `@<instance>` is not trailing,
 white space inside the URN is unchanged, and a trailing U+200B (or `-`, or `.`) stays accepted.
 
+The gate is **read-tolerant of white space that is not the last character**, by ruling QAGD = b (Holger, 2026-12-26,
+[urn-lib-js#80](https://github.com/amalitlab/urn-lib-js/issues/80#issuecomment-8102955829)): a stored loc with white space
+inside it stays readable. A space, a tab, U+00A0 or U+0085 inside a node or edge loc is accepted, and `splitNodeUrn` and
+`splitEdgeUrn` return the loc as written; so is a line feed or U+2028 in the flat spelling (`acme.com:specs:foo<LF>bar`: the
+`ama:`-prefixed spelling refuses an inner line terminator today), and white space before a `#data` fragment (it stays in the
+loc: `acme.com:specs:foo #data` splits into the loc `foo ` and the fragment `data`). As in the trailing rule, only the last
+character of the input is judged. Refusing white space inside a loc that is being **written** is the write side's rule (the
+server's), never the gate's. The shared corpus pins these as stays-accepted rows (v41).
+
 ### Memory role markers: `splitMemoryUrn`
 
 `splitMemoryUrn` is the memory counterpart. v2 leaves `mem` arity unconstrained
