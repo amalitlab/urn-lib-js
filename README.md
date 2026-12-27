@@ -306,6 +306,14 @@ the typed composer and the display badge.
 reserved root words `ama`, `hrn` and `urn` (`reserved-word-slug`; the rename added only `ama`). New handles remain
 dot-free. Bare-name, lowercase, charset and length checks remain in place.
 
+Both also refuse a root whose lower-cased form **starts with `tmp-`** (`reserved-word-slug`; QAHQ = a, Holger 2026-12-27,
+cor:urn:010:01): no person or org takes such a root, on any server, because a server's temporary handles use that prefix. It is
+tested beside the reserved words and before the shape check, so a bare `tmp-` and `TMP-x` answer `reserved-word-slug`, and
+`tmp-x.com` is refused as an org root too. It is a root rule only: `validateUserSlug` still accepts `tmp-x`, and parsing,
+qualifying and formatting a URN whose root is `tmp-ab-cd` are unchanged (`ama:node:tmp-ab-cd:mem:loc` parses). **Release note:**
+a caller must not run these validators on a name it already holds (a stored root or handle that starts with `tmp-`); they are
+for claiming a new name. The shared corpus pins this from v42, byte for byte with urn-lib-go.
+
 This is create/rename policy. Generic slug validation, URN parsing and
 composition remain lenient so existing stored URNs and ID-shaped task leaves
 still round-trip. The obsolete `org-root-not-dotted` reason is retired.

@@ -59,6 +59,13 @@ function validatePrincipalRoot(root: string): void {
   if (folded === 'ama' || folded === 'hrn' || folded === 'urn' || folded === 'server' || folded === 'platform') {
     throw new UrnParseError(root, 'reserved-word-slug', root);
   }
+  // No person or org takes a root that starts with `tmp-` (QAHQ = a, cor:urn:010:01): the prefix is a server's temporary
+  // handles. Beside the reserved words and before the shape check, so a bare `tmp-` and `TMP-x` answer `reserved-word-slug`
+  // (the shape check would say `invalid-charset` and `slug-not-lowercase`), in this library and in urn-lib-go. Roots only:
+  // `validateUserSlug` still accepts `tmp-x`, and parse, qualify and format never call this.
+  if (folded.startsWith('tmp-')) {
+    throw new UrnParseError(root, 'reserved-word-slug', root);
+  }
   validateUserSlug(root);
   // Exactly the ID shapes the server's entityRef/shape.ts dispatches as ids.
   if (/^[0-9a-f]{32}$/.test(root) || /^c[a-z0-9]{24}$/.test(root)) {
