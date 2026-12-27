@@ -161,11 +161,12 @@ white space inside the URN is unchanged, and a trailing U+200B (or `-`, or `.`) 
 The gate is **read-tolerant of white space that is not the last character**, by ruling QAGD = b (Holger, 2026-12-26,
 [urn-lib-js#80](https://github.com/amalitlab/urn-lib-js/issues/80#issuecomment-8102955829)): a stored loc with white space
 inside it stays readable. A space, a tab, U+00A0 or U+0085 inside a node or edge loc is accepted, and `splitNodeUrn` and
-`splitEdgeUrn` return the loc as written; so is a line feed or U+2028 in the flat spelling (`acme.com:specs:foo<LF>bar`: the
-`ama:`-prefixed spelling refuses an inner line terminator today), and white space before a `#data` fragment (it stays in the
+`splitEdgeUrn` return the loc as written; so is a line feed or U+2028 in the flat spelling (`acme.com:specs:foo<LF>bar`). The `ama:`-prefixed spelling does **not** tolerate an inner line feed: it refuses it (the prefixed shape test is a `.+` without the
+`s` flag), pinned as a refusal in the corpus as measured. It refuses an inner U+2028 too in this library, but a Go `.` accepts it, so
+that one is not a shared row; whether to tolerate either is open until it is known whether a stored loc holds one. White space before a `#data` fragment (it stays in the
 loc: `acme.com:specs:foo #data` splits into the loc `foo ` and the fragment `data`). As in the trailing rule, only the last
 character of the input is judged. Refusing white space inside a loc that is being **written** is the write side's rule (the
-server's), never the gate's. The shared corpus pins these as stays-accepted rows (v41).
+server's), never the gate's. The shared corpus pins these as stays-accepted rows and that refusal (v41).
 
 ### Memory role markers: `splitMemoryUrn`
 
