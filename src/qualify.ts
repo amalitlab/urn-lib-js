@@ -135,6 +135,11 @@ const SCHEME_ANY_CASE_RE = /^(?:ama|hrn|urn):/i;
 /** An `@<handle>` owner sigil, bare or after a type prefix, not followed by an ASCII letter or digit (cor:urn:010:01). */
 const BAD_SIGIL_RE = /^(?:(?:ama|hrn|urn):[a-z][a-z0-9-]*:)?@(?![A-Za-z0-9])/;
 /**
+ * A bare input that begins `@ama:`, `@hrn:` or `@urn:`: the scheme word, whole, in any case, as the owner (#81 item 2). Bare input
+ * only: after a type prefix (`ama:node:@ama:notes:x`) the word is a handle like any other, and `@amanda:` is not this word.
+ */
+const BARE_SCHEME_WORD_OWNER_RE = /^@(?:ama|hrn|urn):/i;
+/**
  * A white space character at the very end of the input (#80). The list is written out, not `\s`: JavaScript's `\s` misses
  * U+0085 and Go's is ASCII only, so a shorthand would make the two libraries differ. It names the characters the census
  * counted (tab, newline, U+000B, form feed, carriage return, space, U+0085, U+00A0, U+1680, U+2000 to U+200A, U+2028,
@@ -186,6 +191,10 @@ function assertQualifiedBeforeEnd(input: string, expectedType: ExpectedUrnType):
   // `-`, a second `@`, a non-ASCII letter, or nothing) was read into the memory. Like the rules above it comes before the
   // federation check, so there is no `parseCause`. The upper case stays accepted: handles are looked up lower-cased.
   if (BAD_SIGIL_RE.test(input)) throw new UrnNotQualifiedError(input, undefined, expectedType);
+
+  // A bare `@ama:`, `@hrn:` or `@urn:` (#81 item 2): the scheme word is not a handle, and main read it as the memory's owner.
+  // No `parseCause`, and before the federation check, like the rules above.
+  if (BARE_SCHEME_WORD_OWNER_RE.test(input)) throw new UrnNotQualifiedError(input, undefined, expectedType);
 
   // `<urn>@<instance>` (#27): the shape check below never looks at the atom
   // charset, so on its own it would pass a federated URN as local (and the
