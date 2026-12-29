@@ -153,7 +153,9 @@ It also refuses, the same way, any input whose first character is not an ASCII l
 After that `@` sigil, bare or after a type prefix (`ama:node:@holger::notes::x`), comes an ASCII letter or digit, in any
 case; anything else after it, or nothing, is refused the same way.
 A **bare** input that begins `@ama:`, `@hrn:` or `@urn:` (the whole word, in any case) is refused the same way, before the federation
-check, so it carries no `parseCause`; the prefixed form (`ama:node:@ama:notes:x`) and a longer word (`@amanda:`) are unchanged.
+check, so it carries no `parseCause`; the doubled-colon form (`@ama::notes::x`) too, since it begins `@ama:`, and for every expected type. The prefixed form (`ama:node:@ama:notes:x`) and a
+longer word (`@amanda:`) are unchanged; so the memory part `@ama:notes` that `splitNodeUrn` returns for the prefixed form is itself a bare input, and is
+refused when fed back to `splitMemoryUrn` or `assertFullyQualifiedUrn`.
 It also refuses, the same way, an input whose **last character** is white space (`ama:node:acme.com:specs:foo `, and the
 bare form), **for every expected type**: node, edge and memory, and org, user, agent, app and secret too: a space, a tab, a newline, U+0085, U+00A0, U+FEFF and the other characters of `TRAILING_WHITE_SPACE_RE`,
 which is written out in `src/qualify.ts`, not `\s` (JavaScript's `\s` misses U+0085 and Go's is ASCII only). Only the

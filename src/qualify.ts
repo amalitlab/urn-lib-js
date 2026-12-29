@@ -136,7 +136,8 @@ const SCHEME_ANY_CASE_RE = /^(?:ama|hrn|urn):/i;
 const BAD_SIGIL_RE = /^(?:(?:ama|hrn|urn):[a-z][a-z0-9-]*:)?@(?![A-Za-z0-9])/;
 /**
  * A bare input that begins `@ama:`, `@hrn:` or `@urn:`: the scheme word, whole, in any case, as the owner (#81 item 2). Bare input
- * only: after a type prefix (`ama:node:@ama:notes:x`) the word is a handle like any other, and `@amanda:` is not this word.
+ * only: after a type prefix (`ama:node:@ama:notes:x`) it is unchanged, and `@amanda:` is not this word. The word list is the one
+ * of SCHEME_ANY_CASE_RE above, anchored after the `@` instead of at the start; keep the two in step.
  */
 const BARE_SCHEME_WORD_OWNER_RE = /^@(?:ama|hrn|urn):/i;
 /**
@@ -192,7 +193,7 @@ function assertQualifiedBeforeEnd(input: string, expectedType: ExpectedUrnType):
   // federation check, so there is no `parseCause`. The upper case stays accepted: handles are looked up lower-cased.
   if (BAD_SIGIL_RE.test(input)) throw new UrnNotQualifiedError(input, undefined, expectedType);
 
-  // A bare `@ama:`, `@hrn:` or `@urn:` (#81 item 2): the scheme word is not a handle, and main read it as the memory's owner.
+  // A bare `@ama:`, `@hrn:` or `@urn:` (#81 item 2): the scheme word is not a handle.
   // No `parseCause`, and before the federation check, like the rules above.
   if (BARE_SCHEME_WORD_OWNER_RE.test(input)) throw new UrnNotQualifiedError(input, undefined, expectedType);
 
